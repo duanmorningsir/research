@@ -18,7 +18,7 @@ FX_NAMESPACE = "{http://www.ecb.int/vocabulary/2002-08-01/eurofxref}"
 MAX_BYTES = 512 * 1024
 
 
-def exchange_rates(root):
+def read_exchange_rates(root):
     observations = {}
     for day in root.findall(f".//{FX_NAMESPACE}Cube[@time]"):
         observation_date = date.fromisoformat(day.attrib["time"])
@@ -31,21 +31,44 @@ def exchange_rates(root):
         observations[observation_date] = rate
     if len(observations) < 2:
         raise ValueError("Insufficient daily observations")
+    return observations
+
+
+def exchange_rates(root):
+    observations = read_exchange_rates(root)
     newest = max(observations)
     return len(observations), f"`observation_date={newest}; pair=EUR/USD; usd_per_eur={observations[newest]}`"
 
 
-def press_releases(root):
+def read_press_releases(root):
     entries = []
     for item in root.findall("./channel/item"):
         published = parsedate_to_datetime(item.findtext("pubDate", ""))
         link = urlsplit(item.findtext("link", ""))
         if published.tzinfo is None or link.scheme != "https" or link.netloc != "www.federalreserve.gov":
             raise ValueError("Invalid publication timestamp or source link")
-        entries.append(published.astimezone(timezone.utc))
+        entries.append((link._replace(fragment="").geturl(), published))
     if not entries:
         raise ValueError("RSS contains no entries")
-    return len(entries), f"`published_utc={max(entries).isoformat()}; publisher=Federal Reserve Board`"
+    return entries
+
+
+def press_releases(root):
+    entries = read_press_releases(root)
+    newest = max(published.astimezone(timezone.utc) for _, published in entries)
+    return len(entries), f"`published_utc={newest.isoformat()}; publisher=Federal Reserve Board`"
+
+
+def open_source(url):
+    request = Request(url, headers={"User-Agent": "MornLightResearch/1.0 public source probe"})
+    return urlopen(request, timeout=20)
+
+
+def read_source_body(stream):
+    body = stream.read(MAX_BYTES + 1)
+    if len(body) > MAX_BYTES:
+        raise ValueError("Response exceeds size limit")
+    return body
 
 
 def check(name, url, parse, simulate_failure):
@@ -54,12 +77,9 @@ def check(name, url, parse, simulate_failure):
     try:
         if simulate_failure:
             raise HTTPError(url, 503, "Simulated upstream response", None, None)
-        request = Request(url, headers={"User-Agent": "MornLightResearch/1.0 public source probe"})
-        with urlopen(request, timeout=20) as response:
+        with open_source(url) as response:
             status = str(response.status)
-            body = response.read(MAX_BYTES + 1)
-        if len(body) > MAX_BYTES:
-            raise ValueError("Response exceeds size limit")
+            body = read_source_body(response)
         count, sample = parse(ElementTree.fromstring(body))
         result = f"通过 | {count} | {sample}"
         passed = True

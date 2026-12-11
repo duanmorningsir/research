@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http://www.ecb.int/vocabulary/2002-08-01/eurofxref">
+  <Cube>
+    <Cube time="2026-12-11"><Cube currency="USD" rate="1.0820"/></Cube>
+    <Cube time="2026-12-10"><Cube currency="USD" rate="1.0800"/></Cube>
+  </Cube>
+</Envelope>

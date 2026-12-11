@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <item>
+      <link>https://www.federalreserve.gov/example/release</link>
+      <pubDate>Fri, 11 Dec 2026 11:00:00 -0500</pubDate>
+    </item>
+    <item>
+      <link>https://www.federalreserve.gov/example/release#details</link>
+      <pubDate>Fri, 11 Dec 2026 11:00:00 -0500</pubDate>
+    </item>
+  </channel>
+</rss>
