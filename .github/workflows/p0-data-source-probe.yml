@@ -1,0 +1,29 @@
+name: P0 data source probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Live collection or one simulated failure followed by live collection on rerun
+        type: choice
+        required: true
+        default: live
+        options:
+          - live
+          - failure-drill
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Collect and validate public samples
+        env:
+          PROBE_MODE: ${{ inputs.mode }}
+        run: python3 scripts/p0_data_source_probe.py
