@@ -21,11 +21,13 @@ class PipelineTest(unittest.TestCase):
         self.samples = Path(temporary.name) / "samples"
         shutil.copytree(FIXTURES, self.samples)
 
-    def run_import(self, expected_exit=0):
+    def run_import(self, expected_exit=0, include_gold=False):
+        command = [sys.executable, "-B", str(ROOT / "scripts" / "p0_data_pipeline.py"),
+                   "--db", str(self.db), "--samples", str(self.samples)]
+        if include_gold:
+            command.append("--include-gold")
         process = subprocess.run(
-            [sys.executable, "-B", str(ROOT / "scripts" / "p0_data_pipeline.py"),
-             "--db", str(self.db), "--samples", str(self.samples)],
-            capture_output=True, text=True, check=False,
+            command, capture_output=True, text=True, check=False,
         )
         self.assertEqual(process.returncode, expected_exit, process.stderr)
         report = json.loads(process.stdout)
@@ -115,6 +117,33 @@ class PipelineTest(unittest.TestCase):
         news = snapshot["sources"]["federal-reserve"]
         self.assertEqual(news["evidence"]["batch_id"], failed["batch_id"])
         self.assertEqual(len(news["records"]), 1)
+
+    def test_gold_sources_replay_and_quote_failure(self):
+        first = self.run_import(include_gold=True)
+        replay = self.run_import(include_gold=True)
+        self.assertEqual([row["versions_added"] for row in first["sources"]][2:], [1, 1])
+        self.assertEqual([row["versions_added"] for row in replay["sources"]][2:], [0, 0])
+
+        (self.samples / "gold-quote.json").write_text(
+            '{"symbol":"XAU","currency":"USD","price":NaN,"updatedAt":"2026-12-04T16:30:00Z"}',
+            encoding="utf-8",
+        )
+        failed = self.run_import(include_gold=True)
+        output = self.db.with_name("gold-snapshot.json")
+        subprocess.run(
+            [sys.executable, "-B", str(ROOT / "scripts" / "export_research_snapshot.py"),
+             "--db", str(self.db), "--output", str(output), "--mode", "sample"],
+            check=True,
+        )
+        sources = json.loads(output.read_text(encoding="utf-8"))["sources"]
+        quote = sources["gold-quote"]
+        self.assertEqual(quote["attempt"]["error"], "ValueError")
+        self.assertEqual(quote["evidence"]["batch_id"], replay["batch_id"])
+        self.assertEqual(quote["records"][0]["usd_per_ounce"], "3210.25")
+        news = sources["gold-news"]
+        self.assertEqual(news["evidence"]["batch_id"], failed["batch_id"])
+        self.assertEqual(news["records"][0]["published_date"], "2026-12-03")
+        self.assertNotIn("body", news["records"][0])
 
 
 if __name__ == "__main__":

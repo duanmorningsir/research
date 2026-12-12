@@ -1,4 +1,4 @@
-"""Export a read-only snapshot of the two public research sources for the dashboard."""
+"""Export a read-only snapshot of public research data for the dashboard."""
 
 import argparse
 import json
@@ -11,7 +11,9 @@ from tempfile import NamedTemporaryFile
 
 FIELDS = {
     "ecb": ("observation_date", "usd_per_eur", "calendar_timezone"),
-    "federal-reserve": ("source_url", "published_utc", "source_utc_offset"),
+    "federal-reserve": ("published_utc", "source_url", "source_utc_offset"),
+    "gold-quote": ("updated_utc", "usd_per_ounce"),
+    "gold-news": ("published_date", "title", "source_url"),
 }
 
 
@@ -21,6 +23,8 @@ def export_source(db, batch_id, source):
            FROM source_runs WHERE batch_id = ? AND source = ?""",
         (batch_id, source),
     ).fetchone()
+    if attempt is None:
+        return None
     evidence = None
     records = []
     success = attempt["last_success_batch_id"]
@@ -44,7 +48,7 @@ def export_source(db, batch_id, source):
                 "version_id": version["id"],
                 "first_batch_id": version["first_batch_id"],
             })
-        time_field = "observation_date" if source == "ecb" else "published_utc"
+        time_field = FIELDS[source][0]
         records.sort(key=lambda record: (record[time_field], record["version_id"]), reverse=True)
     return {
         "attempt": dict(attempt),
@@ -69,7 +73,11 @@ def main():
         ).fetchone()
         if batch is None:
             parser.exit(1, f"No {args.mode} batch found.\n")
-        sources = {source: export_source(db, batch["id"], source) for source in FIELDS}
+        sources = {}
+        for source in FIELDS:
+            exported = export_source(db, batch["id"], source)
+            if exported is not None:
+                sources[source] = exported
 
     snapshot = {"batch": dict(batch), "sources": sources}
     if os.environ.get("GITHUB_ACTIONS") == "true":

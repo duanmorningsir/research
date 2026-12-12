@@ -24,6 +24,9 @@
 | ETF/指数 | 交易所或数据供应商 | 待开始 | 指数口径、成分更新和历史版本 |
 | 宏观数据 | FRED、央行及官方统计机构 | 待开始 | API key、频率、修订历史、再发布条款 |
 | 商品/黄金 | 交易所、官方报价或合规供应商 | 待开始 | 现货/期货口径、单位、时区 |
+| 黄金现货参考报价 | [Gold API XAU/USD](https://api.gold-api.com/price/XAU) | 已在云实例取样，待发布验收 | 公共单点报价，美元/金衡盎司，保留供应商更新时间。日线和 OHLC 需要 API key。[接口文档](https://gold-api.com/docs) · [使用条款](https://gold-api.com/terms) |
+| 黄金重要资讯 | [世界银行 2026 年 11 月 Pink Sheet 解读](https://blogs.worldbank.org/en/opendata/commodity-prices-fell-across-the-board-in-november-pink-sheet) | 已在云实例验证单条 | 核验黄金关联，只保存标题、发布日期和原文链接。后续文章发现待接入 |
+| 首位指定博主 | [B 站动态](https://space.bilibili.com/3493095180077757/dynamic) | 受阻 | 匿名访问收到验证码页，保留公开主页链接，待获得可核验黄金原帖 |
 | 加密资产 | 交易所公开 API | 待开始 | 交易对、交易所差异、UTC 时间、限频 |
 | 新闻/公告 | 监管机构、公司 IR、官方 RSS | 待开始 | 覆盖率、正文版权、稳定 ID |
 | 博主公开内容 | 官方能力、公开 RSS、RSSHub | 待验证 | 访问、字段、限频、条款 |

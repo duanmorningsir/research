@@ -26,7 +26,7 @@ npm --prefix web run build
 
 ~~~bash
 tmp_dir=$(mktemp -d)
-python3 -B scripts/p0_data_pipeline.py --db "$tmp_dir/p0.sqlite" --samples tests/fixtures/p0
+python3 -B scripts/p0_data_pipeline.py --db "$tmp_dir/p0.sqlite" --samples tests/fixtures/p0 --include-gold
 python3 -B scripts/export_research_snapshot.py --db "$tmp_dir/p0.sqlite" --mode sample --output web/data/snapshot.json
 npm --prefix web run build
 ~~~
@@ -37,7 +37,7 @@ npm --prefix web run build
 
 当前工作流：
 - `.github/workflows/p0-data-source-probe.yml`：手动触发公开来源连通/故障演练。
-- `.github/workflows/research-web.yml`：push/PR 用固定样本测试和构建；手动触发并选择 publish 后，执行实时试点采集并部署 Pages。
+- `.github/workflows/research-web.yml`：push/PR 用固定样本测试和构建。手动触发时，`live_probe=true` 只采集和构建。在 `main` 选择 `publish=true` 才会部署 Pages。黄金任一来源采集失败时，实时验收和发布任务会停止。
 
 尚未启用定时生产采集。增加 schedule 前必须核对源站更新和频率限制、Actions 配额、任务延迟/并发/超时、失败告警、持久化和暂停策略，并由用户确认。
 

@@ -11,6 +11,10 @@ on:
         description: Collect live data and publish it to the public GitHub Pages site
         type: boolean
         default: false
+      live_probe:
+        description: Test live sources from this branch without deploying Pages
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,17 +36,30 @@ jobs:
       - name: Export dashboard data
         env:
           PUBLISH: ${{ github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main' }}
+          LIVE_PROBE: ${{ github.event_name == 'workflow_dispatch' && inputs.live_probe }}
         run: |
           db="$(mktemp --suffix=.sqlite)"
           trap 'rm -f "$db"' EXIT
-          if [ "$PUBLISH" = true ]; then
-            python3 -B scripts/p0_data_pipeline.py --db "$db" --live
+          if [ "$PUBLISH" = true ] || [ "$LIVE_PROBE" = true ]; then
+            python3 -B scripts/p0_data_pipeline.py --db "$db" --live --include-gold
             mode=live
           else
-            python3 -B scripts/p0_data_pipeline.py --db "$db" --samples tests/fixtures/p0
+            python3 -B scripts/p0_data_pipeline.py --db "$db" --samples tests/fixtures/p0 --include-gold
             mode=sample
           fi
           python3 -B scripts/export_research_snapshot.py --db "$db" --mode "$mode" --output web/data/snapshot.json
+          if [ "$mode" = live ]; then
+            python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          sources = json.loads(Path("web/data/snapshot.json").read_text())["sources"]
+          for name in ("gold-quote", "gold-news"):
+              source = sources[name]
+              if source["attempt"]["http_status"] != 200 or source["attempt"]["error"] or not source["records"]:
+                  raise SystemExit(f"{name}: no usable records from this run")
+          PY
+          fi
       - run: npm ci
         working-directory: web
       - run: npm run build
