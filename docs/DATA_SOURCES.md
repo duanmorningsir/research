@@ -27,7 +27,7 @@
 | 黄金现货参考报价 | [Gold API XAU/USD](https://api.gold-api.com/price/XAU) | 已在云实例取样，待发布验收 | 公共单点报价，美元/金衡盎司，保留供应商更新时间。日线和 OHLC 需要 API key。[接口文档](https://gold-api.com/docs) · [使用条款](https://gold-api.com/terms) |
 | 多市场日线试点 | AKShare 1.20.77，上海黄金交易所 Au99.99 与新浪财经 600519 / AAPL | 已验证指定窗口的取样和 OHLC 校验 | Au99.99 为人民币/克，上海及纳斯达克股票分别为人民币/股、美元/股，股票均不复权。公开展示、长期存储和同口径价格交叉核验待完成。[Actions](https://github.com/duanmorningsir/research/actions/runs/48972645930/job/150626758357) |
 | 黄金重要资讯 | [世界银行 2026 年 11 月 Pink Sheet 解读](https://blogs.worldbank.org/en/opendata/commodity-prices-fell-across-the-board-in-november-pink-sheet) | 已在云实例验证单条 | 核验黄金关联，只保存标题、发布日期和原文链接。后续文章发现待接入 |
-| 首位指定博主 | [B 站动态](https://space.bilibili.com/3493095180077757/dynamic) | 受阻 | 公共 RSSHub 测试实例返回 403，Actions 临时匿名 RSSHub 返回 503，未取得动态。[路由文档](https://docs.rsshub.app/zh/routes/bilibili#up-zhu-dong-tai) |
+| 首位指定博主 | [B 站动态](https://space.bilibili.com/3493095180077757/dynamic) | 已验证（授权登录态订阅） | 单次 Actions 测试收到 12 条动态，均有条目链接和发布时间。黄金相关性、内容展示权和长期运行仍待验证。[Actions](https://github.com/duanmorningsir/research/actions/runs/48975272806) |
 | 加密资产 | 交易所公开 API | 待开始 | 交易对、交易所差异、UTC 时间、限频 |
 | 新闻/公告 | 监管机构、公司 IR、官方 RSS | 待开始 | 覆盖率、正文版权、稳定 ID |
 | 博主公开内容 | 官方能力、公开 RSS、RSSHub | 待验证 | 访问、字段、限频、条款 |
