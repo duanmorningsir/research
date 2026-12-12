@@ -1,0 +1,48 @@
+name: Research Data Collection
+
+on:
+  schedule:
+    - cron: '23 23 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: research-data-collection
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main' && github.repository == 'duanmorningsir/research'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Collect and validate public data
+        run: |
+          db="$(mktemp --suffix=.sqlite)"
+          trap 'rm -f "$db"' EXIT
+          python3 -B scripts/p0_data_pipeline.py --db "$db" --live --include-gold
+          python3 -B scripts/export_research_snapshot.py --db "$db" --output "$RUNNER_TEMP/snapshot.json"
+          python3 -B scripts/validate_public_snapshot.py "$RUNNER_TEMP/snapshot.json"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: pages-data
+          path: snapshot-store
+          persist-credentials: true
+      - name: Advance the last successful snapshot
+        working-directory: snapshot-store
+        run: |
+          cp "$RUNNER_TEMP/snapshot.json" snapshot.json
+          git add -- snapshot.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Refresh public snapshot from Actions run $GITHUB_RUN_ID"
+            git push origin HEAD:refs/heads/pages-data
+          fi

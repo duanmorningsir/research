@@ -53,14 +53,14 @@
 | 层 | 当前实现 | 边界 |
 |---|---|---|
 | 前端 | `web/` 下 Vue 3 + Vite | 当前页面展示 ECB EUR/USD 与美联储 RSS |
-| 构建/部署 | `.github/workflows/research-web.yml` | GitHub Actions 构建，手动发布 Pages |
+| 构建/部署 | Research CI、Research Pages CD | PR 测试与 Pages 部署独立 |
 | 采集 | `scripts/p0_data_source_probe.py`、`scripts/p0_data_pipeline.py` | 当前仅 ECB XML 和美联储 RSS |
 | 试点数据库 | SQLite | 工作流创建临时数据库，结束后不保留 |
-| 数据导出 | `scripts/export_research_snapshot.py` | 生成静态 JSON 快照 |
+| 数据导出 | `scripts/export_research_snapshot.py`、`pages-data` | 公开快照校验后存入独立分支，CD 读取最后成功批次 |
 | 测试 | `tests/` | 覆盖 P0 固定样本及部分异常场景 |
 | AI/用户系统 | 未接入 | 不得描述为已实现 |
 
-Push/PR 构建使用固定测试样本；只有手动触发并选择 publish 时才执行实时试点采集并部署。以实际 workflow 文件为准。
+PR 使用固定样本构建。采集独立更新 `pages-data`。Pages CD 由 `main` 更新或成功采集触发，读取已保存的公开快照。[工作流与触发方式](OPERATIONS.md#3-github-actions)
 
 ## 4. 目标部署拓扑
 

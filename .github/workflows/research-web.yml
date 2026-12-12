@@ -1,91 +1,72 @@
-name: Research web
+name: Research Pages CD
 
 on:
   push:
     branches: [main]
-  pull_request:
+  workflow_run:
+    workflows: [Research Data Collection]
     branches: [main]
+    types: [completed]
   workflow_dispatch:
     inputs:
-      publish:
-        description: Collect live data and publish it to the public GitHub Pages site
+      verify_only:
+        description: Build using the saved snapshot without publishing
         type: boolean
         default: false
-      live_probe:
-        description: Test live sources from this branch without deploying Pages
-        type: boolean
-        default: false
-      source_probe:
-        description: Validate AKShare daily data and anonymous RSSHub on this branch
-        type: boolean
-        default: false
-      rsshub_private_probe:
-        description: Validate the Bilibili feed with the rsshub-private environment
-        type: boolean
-        default: false
+
+concurrency:
+  group: ${{ inputs.verify_only && 'research-pages-verify' || 'research-pages' }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
   build:
-    if: github.event_name != 'workflow_dispatch' || inputs.publish || inputs.live_probe || (!inputs.source_probe && !inputs.rsshub_private_probe)
+    if: >-
+      github.repository == 'duanmorningsir/research' &&
+      ((github.event_name == 'workflow_dispatch' && (inputs.verify_only || github.ref == 'refs/heads/main')) ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: ${{ inputs.verify_only && github.ref || 'refs/heads/main' }}
           persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: pages-data
+          path: snapshot-store
+          persist-credentials: false
+      - name: Build with the last successful public snapshot
+        run: |
+          python3 -B scripts/validate_public_snapshot.py snapshot-store/snapshot.json
+          install -D -m 0644 snapshot-store/snapshot.json web/data/snapshot.json
+          git -C snapshot-store log -1 --format='Snapshot commit: %h %s'
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - run: python3 -B -m unittest discover -s tests -v
-      - name: Export dashboard data
-        env:
-          PUBLISH: ${{ github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main' }}
-          LIVE_PROBE: ${{ github.event_name == 'workflow_dispatch' && inputs.live_probe }}
-        run: |
-          db="$(mktemp --suffix=.sqlite)"
-          trap 'rm -f "$db"' EXIT
-          if [ "$PUBLISH" = true ] || [ "$LIVE_PROBE" = true ]; then
-            python3 -B scripts/p0_data_pipeline.py --db "$db" --live --include-gold
-            mode=live
-          else
-            python3 -B scripts/p0_data_pipeline.py --db "$db" --samples tests/fixtures/p0 --include-gold
-            mode=sample
-          fi
-          python3 -B scripts/export_research_snapshot.py --db "$db" --mode "$mode" --output web/data/snapshot.json
-          if [ "$mode" = live ]; then
-            python3 - <<'PY'
-          import json
-          from pathlib import Path
-
-          sources = json.loads(Path("web/data/snapshot.json").read_text())["sources"]
-          for name in ("gold-quote", "gold-news"):
-              source = sources[name]
-              if source["attempt"]["http_status"] != 200 or source["attempt"]["error"] or not source["records"]:
-                  raise SystemExit(f"{name}: no usable records from this run")
-          PY
-          fi
       - run: npm ci
         working-directory: web
       - run: npm run build
         working-directory: web
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
-        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+        if: github.event_name != 'workflow_dispatch' || !inputs.verify_only
         with:
           path: web/dist
           retention-days: 1
 
   publish:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    if: github.event_name != 'workflow_dispatch' || !inputs.verify_only
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    concurrency:
-      group: research-pages
     permissions:
       pages: write
       id-token: write
@@ -95,109 +76,3 @@ jobs:
     steps:
       - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         id: deployment
-
-  daily-market-probe:
-    if: github.event_name == 'workflow_dispatch' && inputs.source_probe
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - name: Install the pinned market adapter
-        run: |
-          python3 --version
-          python3 -m venv "$RUNNER_TEMP/market-venv"
-          "$RUNNER_TEMP/market-venv/bin/python" -m pip install --only-binary=:all: akshare==1.20.77
-      - name: Verify gold, A-share and US daily data
-        run: |
-          outcome=0
-          for asset in gold cn us; do
-            timeout 40s "$RUNNER_TEMP/market-venv/bin/python" -B scripts/probe_market_sources.py \
-              market "$asset" --start 2026-12-01 --end 2026-12-11 || {
-                printf 'Source check failed for %s (exit %s)\n' "$asset" "$?"
-                outcome=1
-              }
-          done
-          exit "$outcome"
-
-  rsshub-probe:
-    if: github.event_name == 'workflow_dispatch' && inputs.source_probe
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - name: Check the public dynamic route with an anonymous RSSHub instance
-        env:
-          RSSHUB_IMAGE: diygod/rsshub@sha256:130448026a6ef8617a1a3d63ce0cad062f768ba6eb31b421c48c7958f2773233
-        run: |
-          docker run --rm --detach --name research-rsshub \
-            --publish 127.0.0.1:1200:1200 "$RSSHUB_IMAGE"
-          trap 'docker stop research-rsshub >/dev/null 2>&1 || true' EXIT
-          for attempt in {1..20}; do
-            if curl -fsS --max-time 2 -o /dev/null http://127.0.0.1:1200/healthz; then
-              python3 -B scripts/probe_market_sources.py rss
-              exit $?
-            fi
-            sleep 2
-          done
-          printf 'RSSHub did not become healthy\n'
-          exit 1
-
-  rsshub-private-probe:
-    if: >-
-      github.event_name == 'workflow_dispatch' && inputs.rsshub_private_probe &&
-      github.repository == 'duanmorningsir/research' &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/gold-research-pilot')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    environment: rsshub-private
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - name: Pull the pinned RSSHub image
-        run: docker pull 'diygod/rsshub@sha256:130448026a6ef8617a1a3d63ce0cad062f768ba6eb31b421c48c7958f2773233'
-      - name: Verify the specified Bilibili dynamic feed
-        env:
-          RSSHUB_COOKIE: ${{ secrets.BILIBILI_COOKIE }}
-          BILIBILI_LOGIN_UID: ${{ secrets.BILIBILI_LOGIN_UID }}
-        run: |
-          if [[ -z "$RSSHUB_COOKIE" ]]; then
-            printf 'rsshub-private secret BILIBILI_COOKIE is unavailable\n'
-            exit 1
-          fi
-          if [[ "$RSSHUB_COOKIE" == *$'\r'* || "$RSSHUB_COOKIE" == *$'\n'* ]]; then
-            printf 'BILIBILI_COOKIE must be a single Cookie header value\n'
-            exit 1
-          fi
-          uid_pattern='(^|[[:blank:];])DedeUserID=([0-9]+)([[:blank:];]|$)'
-          if [[ "$RSSHUB_COOKIE" =~ $uid_pattern ]]; then
-            BILIBILI_LOGIN_UID="${BASH_REMATCH[2]}"
-          fi
-          if [[ ! "$BILIBILI_LOGIN_UID" =~ ^[0-9]+$ ]]; then
-            printf 'BILIBILI_COOKIE lacks DedeUserID and the BILIBILI_LOGIN_UID secret is unavailable or invalid\n'
-            exit 1
-          fi
-
-          unset BASH_REMATCH
-          cookie_variable="BILIBILI_COOKIE_${BILIBILI_LOGIN_UID}"
-          export "$cookie_variable=$RSSHUB_COOKIE"
-          unset RSSHUB_COOKIE BILIBILI_LOGIN_UID
-          trap 'docker stop research-rsshub-private >/dev/null 2>&1 || true' EXIT
-          docker run --pull never --rm --detach --name research-rsshub-private \
-            --log-driver none --publish 127.0.0.1:1200:1200 --env "$cookie_variable" \
-            'diygod/rsshub@sha256:130448026a6ef8617a1a3d63ce0cad062f768ba6eb31b421c48c7958f2773233' >/dev/null
-          unset "$cookie_variable" cookie_variable
-
-          for attempt in {1..20}; do
-            if curl -fsS --max-time 2 -o /dev/null http://127.0.0.1:1200/healthz 2>/dev/null; then
-              python3 -B scripts/probe_market_sources.py rss
-              exit $?
-            fi
-            sleep 2
-          done
-          printf 'RSSHub did not become healthy\n'
-          exit 1
