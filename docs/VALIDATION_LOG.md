@@ -99,6 +99,22 @@
 - Python 单测 12 项通过，覆盖固定样本、失败批次和意外字段被拒绝。GitHub 工作流静态检查通过。
 - 实际 `main` 推送触发 Pages 发布和定时采集待合并后验收。
 
-## 9. 新增验收记录模板
+## 9. Supabase 黄金报价隔离试点（2026-12-12，Asia/Shanghai）
+
+- Supabase CLI 3.6.0 初始化的隔离 PostgreSQL 17.12 应用单个迁移。复查本地迁移结果为无新增待执行迁移。
+- 使用独立数据库连接执行原始合成报价写入、回读与重放。重复报价新增 0 条，同一时点的修订价保留为另一个版本。再次重跑后总计仍为 2 个版本。
+- 角色测试确认匿名读写和普通客户端读取均被拒绝。服务端角色可添加、读取版本，删除被拒绝。
+- 将试点表导出并还原到同一隔离实例中的另一个空数据库。恢复后记录数、数据摘要和角色测试与源库一致。
+- 12 项既有 Python 测试和 GitHub 工作流静态检查通过。托管项目、两次独立 GitHub Actions 执行和托管备份恢复尚未验收。[复现方法](../supabase/README.md)
+
+## 10. Supabase 试点权限修订（2026-12-12，Asia/Shanghai）
+
+- PR #4 将管理员迁移与工作流写入身份分开。新迁移从原 schema 升级，撤回 `service_role` 表权限，新增只读取和追加合成报价的数据库登录。SQL 在每次写入前核验实际登录身份和 RLS，并尝试受限的更新、删除、截断、指定入库时间及跨试点来源写入。
+- 本地连接解析检查通过 8 个用例，覆盖 direct、session pooler、强制 `verify-full`、拒绝管理员、错误项目、事务池端口和外部域名。两份工作流 YAML 解析通过，`git diff --check` 通过。
+- `Research CI` 新增临时 PostgreSQL 回归，执行两条迁移、拒绝 owner 登录、使用独立写入连接执行 `initial`、`replay` 和再次 `replay`。本机 Docker 引擎不可用，数据库回归由 PR Actions 提供证据。托管测试项目的迁移、两次手动运行、配额和恢复仍待验收。
+- [首轮 Research CI](https://github.com/duanmorningsir/research/actions/runs/48988902364) 的构建通过，PostgreSQL 迁移与 owner 拒绝已执行。runner 缺少 `rg`，作业在核对预期错误时提前退出，改用系统 `grep` 后继续验证。
+- [第二轮 Research CI](https://github.com/duanmorningsir/research/actions/runs/48989101601) 的构建通过，容器健康检查未通过。恢复首轮可用的 `pg_isready` 配置后重跑数据库回归。
+
+## 11. 新增验收记录模板
 
 每次记录：日期/时区、代码 commit、工作流和 run URL、runner/环境、命令、输入范围、预期结果、实际结果、退出码、样本/日志位置、已知限制、是否允许进入生产。敏感信息必须脱敏。

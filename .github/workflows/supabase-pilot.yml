@@ -1,0 +1,35 @@
+name: Supabase Isolation Pilot
+
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: Write the fixture, or read it back and verify deduplication and access
+        required: true
+        type: choice
+        options: [initial, replay]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-isolation-pilot
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'duanmorningsir/research' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: supabase-pilot
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Run the selected test phase against the isolated project
+        env:
+          PILOT_DATABASE_URL: ${{ secrets.SUPABASE_PILOT_WRITER_DB_URL }}
+          PILOT_CA_CERT: ${{ secrets.SUPABASE_PILOT_CA_CERT }}
+          PILOT_PROJECT_REF: ${{ vars.SUPABASE_PILOT_PROJECT_REF }}
+          PILOT_PHASE: ${{ inputs.phase }}
+        run: python3 -B supabase/pilot/run_hosted.py
