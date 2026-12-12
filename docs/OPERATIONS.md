@@ -26,7 +26,7 @@ npm --prefix web run build
 
 ~~~bash
 tmp_dir=$(mktemp -d)
-python3 -B scripts/p0_data_pipeline.py --db "$tmp_dir/p0.sqlite" --samples tests/fixtures/p0
+python3 -B scripts/p0_data_pipeline.py --db "$tmp_dir/p0.sqlite" --samples tests/fixtures/p0 --include-gold
 python3 -B scripts/export_research_snapshot.py --db "$tmp_dir/p0.sqlite" --mode sample --output web/data/snapshot.json
 npm --prefix web run build
 ~~~
@@ -37,9 +37,13 @@ npm --prefix web run build
 
 当前工作流：
 - `.github/workflows/p0-data-source-probe.yml`：手动触发公开来源连通/故障演练。
-- `.github/workflows/research-web.yml`：push/PR 用固定样本测试和构建；手动触发并选择 publish 后，执行实时试点采集并部署 Pages。
+- `.github/workflows/research-web.yml`：push/PR 用固定样本测试和构建。手动触发时，`live_probe=true` 只采集和构建。在 `main` 选择 `publish=true` 才会部署 Pages。黄金任一来源采集失败时，实时验收和发布任务会停止。
 
 尚未启用定时生产采集。增加 schedule 前必须核对源站更新和频率限制、Actions 配额、任务延迟/并发/超时、失败告警、持久化和暂停策略，并由用户确认。
+
+手动运行 `research-web.yml` 的 `source_probe=true` 会分别检查 AKShare 日线和临时匿名 RSSHub。每个作业单独记录结果。该模式只做数据源验证。
+
+指定 UP 主路由为 `/bilibili/user/dynamic/3493095180077757`。手动运行 `research-web.yml` 的 `rsshub_private_probe=true` 时，现有 GitHub 环境 `rsshub-private` 提供 Secret `BILIBILI_COOKIE`。任务从 Cookie 的 `DedeUserID` 读取登录账号 UID。若该字段缺失，则读取同一环境的可选 Secret `BILIBILI_LOGIN_UID`。任务向临时 RSSHub 容器传入 `BILIBILI_COOKIE_<登录账号UID>`。验证只报告 HTTP 状态、错误类别及有效数目，作业结束后销毁容器。
 
 ## 4. Pages 发布
 

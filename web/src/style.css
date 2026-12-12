@@ -29,6 +29,13 @@ h2 { margin-bottom: 3px; font-size: 20px; letter-spacing: -0.035em; }
 .intro p, .subtle { color: var(--muted); font-size: 13px; }
 .intro p, .section-head p { margin-bottom: 0; }
 .notice { padding: 12px 16px; background: #fff3d9; border-radius: 6px; border: 1px solid #ebd5a1; color: #634207; }
+.gold-study { margin-bottom: 24px; }
+.gold-heading { margin-bottom: 12px; }
+.gold-heading p { margin: 0; }
+.gold-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.gold-grid h3 { margin: 0; font-size: 17px; }
+.gold-grid .rate-value { font-size: clamp(28px, 3.5vw, 40px); margin: 14px 0 6px; }
+.gold-articles .subtle { margin: 4px 0 8px; }
 .overview { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
 .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: clamp(18px, 3vw, 28px); }
 section, article { scroll-margin-top: 16px; }
@@ -68,7 +75,7 @@ footer { font-size: 13px; color: var(--muted); padding: 24px 0 35px; }
 
 @media (max-width: 760px) {
   .wrap { width: calc(100% - 32px); }
-  .overview { grid-template-columns: 1fr; }
+  .overview, .gold-grid { grid-template-columns: 1fr; }
   .intro { padding-top: 34px; }
 }
 

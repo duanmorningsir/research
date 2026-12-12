@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 from xml.etree import ElementTree
 
+from gold_sources import GOLD_SOURCES
 from p0_data_source_probe import (
     ECB,
     FED,
@@ -68,7 +69,7 @@ def utc_now():
     return datetime.now(timezone.utc).isoformat(timespec="microseconds")
 
 
-def normalize_fx(root):
+def normalize_fx(body):
     return {
         f"EUR/USD:{day.isoformat()}": {
             "observation_date": day.isoformat(),
@@ -76,13 +77,13 @@ def normalize_fx(root):
             "usd_per_eur": str(rate.normalize(Context(prec=len(rate.as_tuple().digits)))),
             "calendar_timezone": "Europe/Frankfurt",
         }
-        for day, rate in read_exchange_rates(root).items()
+        for day, rate in read_exchange_rates(ElementTree.fromstring(body)).items()
     }
 
 
-def normalize_rss(root):
+def normalize_rss(body):
     records = {}
-    for url, published in read_press_releases(root):
+    for url, published in read_press_releases(ElementTree.fromstring(body)):
         record = {
             "source_url": url,
             "published_utc": published.astimezone(timezone.utc).isoformat(),
@@ -119,7 +120,7 @@ def collect(source, url, normalize, sample_path):
                 body = read_source_body(sample)
         result.collected_at = utc_now()
         result.body_sha256 = hashlib.sha256(body).hexdigest()
-        records = normalize(ElementTree.fromstring(body))
+        records = normalize(body)
         if len(records) > MAX_RECORDS:
             raise ValueError("Too many records in response")
         result.records = records
@@ -191,12 +192,14 @@ def main():
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("--samples", type=Path, metavar="DIR", help="directory with ecb.xml and fed.xml")
     inputs.add_argument("--live", action="store_true", help="fetch both public sources once")
+    parser.add_argument("--include-gold", action="store_true", help="also collect optional gold sources")
     args = parser.parse_args()
     mode = "live" if args.live else "sample"
-    sources = (
+    required_sources = (
         ("ecb", ECB, normalize_fx, "ecb.xml"),
         ("federal-reserve", FED, normalize_rss, "fed.xml"),
     )
+    sources = required_sources + GOLD_SOURCES if args.include_gold else required_sources
     collections = [
         collect(source, url, normalize, None if args.live else args.samples / filename)
         for source, url, normalize, filename in sources
@@ -214,7 +217,7 @@ def main():
             results = [save_source(db, batch_id, mode, collection) for collection in collections]
 
     print(json.dumps({"batch_id": batch_id, "mode": mode, "sources": results}, ensure_ascii=False))
-    return int(any(result["error"] is not None for result in results))
+    return int(any(result["error"] is not None for result in results[:len(required_sources)]))
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref } from 'vue'
 import RateChart from './RateChart.vue'
+import GoldStudy from './GoldStudy.vue'
 import snapshotUrl from '../data/snapshot.json?url&no-inline'
 
 const snapshot = ref(null)
@@ -8,6 +9,9 @@ const loadFailed = ref(false)
 const range = ref('all')
 const fx = computed(() => snapshot.value?.sources.ecb)
 const rss = computed(() => snapshot.value?.sources['federal-reserve'])
+const goldQuote = computed(() => snapshot.value?.sources['gold-quote'])
+const goldNews = computed(() => snapshot.value?.sources['gold-news'])
+const referenceSources = computed(() => ({ ecb: fx.value, 'federal-reserve': rss.value }))
 const rateRecords = computed(() => fx.value?.records ?? [])
 const chartRecords = computed(() => range.value === 'all' ? rateRecords.value : rateRecords.value.slice(0, 30))
 const latest = computed(() => rateRecords.value[0])
@@ -47,6 +51,7 @@ onMounted(async () => {
     <div class="wrap topbar-content">
       <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>MornLight Research</a>
       <nav aria-label="工作台">
+        <a v-if="goldQuote && goldNews" href="#gold">黄金</a>
         <a href="#rates">参考汇率</a>
         <a href="#news">央行资讯</a>
         <a href="#sources">数据来源</a>
@@ -63,6 +68,8 @@ onMounted(async () => {
     <p v-else-if="!snapshot" role="status">正在加载数据快照…</p>
     <template v-else>
       <p v-if="snapshot.batch.mode === 'sample'" class="notice" role="status">当前展示固定测试样本。</p>
+
+      <GoldStudy v-if="goldQuote && goldNews" :quote="goldQuote" :news="goldNews" :sample="snapshot.batch.mode === 'sample'" />
 
       <div class="overview">
         <section id="rates" class="card rates" aria-labelledby="rates-title">
@@ -104,7 +111,7 @@ onMounted(async () => {
 
         <section id="sources" class="card sources" aria-labelledby="sources-title">
           <h2 id="sources-title">数据来源</h2>
-          <article v-for="(source, key) in snapshot.sources" :id="`source-${key}`" :key="key">
+          <article v-for="(source, key) in referenceSources" :id="`source-${key}`" :key="key">
             <a class="source-name" :href="source.attempt.url">{{ sourceNames[key] }} <span aria-hidden="true">↗</span></a>
             <p class="source-status" :class="{ warning: source.attempt.error }">{{ status(source) }}</p>
             <dl>
