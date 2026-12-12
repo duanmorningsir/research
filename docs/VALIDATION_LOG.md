@@ -130,4 +130,6 @@
 ## 黄金报价数据库链路
 
 - `Research CI` 使用临时 PostgreSQL 应用迁移，并以独立报价角色两次写入同一条报价。验收读回价格一致、首写时间一致、角色可见的版本数为 1。
-- 线上通过 `Research Data Collection` 采集已公开的 Gold API 报价，回读通过后发布快照。比较 Supabase 行、公开快照与黄金卡片的来源更新时间和首次入库时间。托管证据待采集及发布运行回读。
+- Supabase 已回读版本 `20261212155000`，GitHub 使用仅可读和追加 Gold API 报价的专用登录。
+- [Research Data Collection](https://github.com/duanmorningsir/research/actions/runs/48994287382) 向 Supabase 写入并回读真实报价。[Pages CD](https://github.com/duanmorningsir/research/actions/runs/48994314468) 发布同一快照。浏览器实测黄金卡片显示 `3731.419922` 美元／金衡盎司、来源时间 `2026-12-12 15:54 UTC` 和 Supabase 入库时间 `15:55 UTC`，与数据库及页面请求的 JSON 一致。
+- 在托管库的回滚事务复放同一报价，数据库唯一约束使新增为 0。独立写入身份的写入、回读和重放由 [Research CI](https://github.com/duanmorningsir/research/actions/runs/48994122083) 验证。

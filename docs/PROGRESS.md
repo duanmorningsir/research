@@ -99,4 +99,5 @@
 ## 9. 黄金报价接入 Supabase
 
 - 现有公开采集流程写入并回读 Gold API 的 XAU/USD 参考价，再发布 Pages 快照。黄金卡片显示来源更新时间和 Supabase 首次入库时间。
-- 接入范围限于现有单点公开报价。采集、数据库写入或回读校验失败时保留上次成功快照。托管写入、重跑和页面回读以 Actions 与线上证据验收。
+- [PR #6](https://github.com/duanmorningsir/research/pull/6) 已合入 `main`（`b99c9f7`）。[真实采集](https://github.com/duanmorningsir/research/actions/runs/48994287382)和[公开发布](https://github.com/duanmorningsir/research/actions/runs/48994314468)通过。托管记录、公开快照和线上黄金卡片的价格和时间一致，托管复放新增 0 条。
+- 接入范围限于现有单点公开报价。采集、数据库写入或回读校验失败时保留上次成功快照。配额与备份恢复、历史日线仍待验收。
