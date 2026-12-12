@@ -87,7 +87,7 @@
 - 本地 `main` 与 GitHub `main` 均为 `f6ba39e`。黄金页和工作流拆分已合入，最近一次 [Pages CD](https://github.com/duanmorningsir/research/actions/runs/48980183550) 成功，[站点](https://duanmorningsir.github.io/research/) 返回 HTTP 200。定时采集与自动发布仍待实际调度证据。
 - Supabase 黄金报价隔离试点保存在 [PR #4](https://github.com/duanmorningsir/research/pull/4)（`origin/feat/supabase-isolated-pilot`，`03ba58a`），尚未合并。[Research CI](https://github.com/duanmorningsir/research/actions/runs/48982908129) 通过。PR 记录了隔离 PostgreSQL 的迁移、幂等、版本保留和恢复演练，托管 Supabase 尚待验收。
 - PR #4 针对[两条权限审查意见](https://github.com/duanmorningsir/research/pull/4#pullrequestreview-6313244811)新增迁移和真实连接回归。Actions 使用专用非 owner 登录角色，`INSERT` 限于报价字段，入库时间由数据库生成。既有 `service_role` 表权限随迁移撤回。
-- GitHub 环境 `supabase-pilot` 已有旧 `SUPABASE_PILOT_DB_URL` 和 `SUPABASE_PILOT_PROJECT_REF`，仅核对了配置名称。托管验收前在专用测试项目应用版本化迁移、设置写入角色密码，并配置新的 `SUPABASE_PILOT_WRITER_DB_URL` 与 `main` 部署分支限制。修复经审查合入后，依次执行 `initial`、`replay`，保留运行链接和跨运行回读证据。[操作步骤](../supabase/README.md)
+- 已将 GitHub 环境 `supabase-pilot` 的部署分支限制到 `main` 并回读确认。环境已有旧 `SUPABASE_PILOT_DB_URL` 和 `SUPABASE_PILOT_PROJECT_REF`。托管验收前在专用测试项目应用版本化迁移、设置写入角色密码，并配置新的 `SUPABASE_PILOT_WRITER_DB_URL`。修复经审查合入后，依次执行 `initial`、`replay`，保留运行链接和跨运行回读证据。[操作步骤](../supabase/README.md)
 - 本地默认 Python 3.10 执行 `python -B -m unittest discover -s tests -v` 得到 11 通过、1 失败，黄金样本的 `Z` 时间戳无法被该版本的 `datetime.fromisoformat` 解析。Python 3.12 复跑受当前 Windows 沙箱临时目录权限阻塞。
 
 ## 8. 每次交接必须记录

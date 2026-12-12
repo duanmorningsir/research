@@ -42,7 +42,7 @@ jobs:
           POSTGRES_PASSWORD: fixture-ci-admin
         ports:
           - 5432/tcp
-        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 15
+        options: --health-cmd 'pg_isready -h 127.0.0.1' --health-interval 2s --health-timeout 3s --health-retries 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -72,7 +72,7 @@ jobs:
             echo 'The pilot accepted an owner login.' >&2
             exit 1
           fi
-          rg -F 'The pilot requires a direct login as the restricted writer' "$RUNNER_TEMP/pilot-owner.log"
+          grep -F 'The pilot requires a direct login as the restricted writer' "$RUNNER_TEMP/pilot-owner.log"
           export PGUSER=research_gold_pilot_writer PGPASSWORD=fixture-ci-writer
           for phase in initial replay replay; do
             psql -X -w --set=ON_ERROR_STOP=1 -f "supabase/pilot/pilot_${phase}.sql"
