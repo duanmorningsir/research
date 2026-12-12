@@ -33,6 +33,7 @@ function state(source) {
         <template v-if="latest">
           <p class="rate-value">{{ latest.usd_per_ounce }} <span>USD / 盎司</span></p>
           <p class="subtle">来源更新时间 {{ timestamp(latest.updated_utc) }}</p>
+          <p v-if="latest.first_ingested_at_utc" class="subtle">Supabase 入库时间 {{ timestamp(latest.first_ingested_at_utc) }}</p>
         </template>
         <p v-else class="subtle">暂无可用的黄金报价。</p>
         <p class="subtle">供应商报价快照 · 日线历史待接入</p>

@@ -34,6 +34,15 @@ class PublicSnapshotTest(unittest.TestCase):
     def test_complete_live_snapshot_is_accepted(self):
         validate(complete_snapshot())
 
+    def test_gold_quote_accepts_database_ingestion_time(self):
+        snapshot = complete_snapshot()
+        record = snapshot["sources"]["gold-quote"]["records"][0]
+        record["first_ingested_at_utc"] = "2026-12-12T13:06:18+00:00"
+        validate(snapshot)
+        record["first_ingested_at_utc"] = "2026-12-12T13:06:18"
+        with self.assertRaises(ValueError):
+            validate(snapshot)
+
     def test_fixture_mode_is_rejected(self):
         snapshot = complete_snapshot()
         snapshot["batch"]["mode"] = "sample"

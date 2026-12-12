@@ -5,13 +5,14 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+from contextlib import contextmanager
 from urllib.parse import parse_qsl, unquote, urlsplit
 
 
 WRITER = "research_gold_pilot_writer"
 
 
-def connection_env(database_url, project_ref):
+def connection_env(database_url, project_ref, writer=WRITER):
     try:
         url = urlsplit(database_url)
         port = url.port
@@ -24,8 +25,8 @@ def connection_env(database_url, project_ref):
         raise SystemExit("Configure the isolated Supabase project reference.")
 
     host = url.hostname or ""
-    direct = host == f"db.{project_ref}.supabase.co" and url.username == WRITER
-    pooler = re.fullmatch(r"[a-z0-9-]+\.pooler\.supabase\.com", host) and url.username == f"{WRITER}.{project_ref}"
+    direct = host == f"db.{project_ref}.supabase.co" and url.username == writer
+    pooler = re.fullmatch(r"[a-z0-9-]+\.pooler\.supabase\.com", host) and url.username == f"{writer}.{project_ref}"
     if (
         url.scheme not in ("postgres", "postgresql") or not (direct or pooler)
         or url.path != "/postgres" or port not in (None, 5432) or url.fragment
@@ -47,19 +48,28 @@ def connection_env(database_url, project_ref):
     }
 
 
+@contextmanager
+def postgres_environment(database_url, project_ref, certificate, writer=WRITER):
+    env = {name: value for name, value in os.environ.items() if not name.startswith(("PILOT_", "GOLD_", "PG"))}
+    env.update(connection_env(database_url, project_ref, writer))
+    with tempfile.TemporaryDirectory() as directory:
+        if certificate:
+            ca_path = Path(directory) / "ca.pem"
+            ca_path.write_text(certificate, encoding="utf-8")
+            env["PGSSLROOTCERT"] = str(ca_path)
+        yield env
+
+
 def main():
     phase = os.environ.get("PILOT_PHASE")
     if phase not in ("initial", "replay"):
         raise SystemExit("Select the initial or replay pilot phase.")
 
-    env = {name: value for name, value in os.environ.items() if not name.startswith(("PILOT_", "PG"))}
-    env.update(connection_env(os.environ.get("PILOT_DATABASE_URL", ""), os.environ.get("PILOT_PROJECT_REF", "")))
     sql = Path(__file__).with_name(f"pilot_{phase}.sql")
-    with tempfile.TemporaryDirectory() as directory:
-        if certificate := os.environ.get("PILOT_CA_CERT"):
-            ca_path = Path(directory) / "ca.pem"
-            ca_path.write_text(certificate, encoding="utf-8")
-            env["PGSSLROOTCERT"] = str(ca_path)
+    with postgres_environment(
+        os.environ.get("PILOT_DATABASE_URL", ""), os.environ.get("PILOT_PROJECT_REF", ""),
+        os.environ.get("PILOT_CA_CERT"),
+    ) as env:
         result = subprocess.run(["psql", "-X", "-w", "--set=ON_ERROR_STOP=1", "-f", str(sql)], env=env)
     return result.returncode
 

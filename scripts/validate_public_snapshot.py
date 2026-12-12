@@ -39,8 +39,14 @@ def validate(snapshot):
         ):
             raise ValueError(f"{name}: incomplete or failed collection")
         allowed = set(fields) | {"version_id", "first_batch_id"}
-        if any(set(record) != allowed for record in records):
-            raise ValueError(f"{name}: unexpected record fields")
+        for record in records:
+            if name == "gold-quote" and "first_ingested_at_utc" in record:
+                if datetime.fromisoformat(record["first_ingested_at_utc"]).utcoffset() is None:
+                    raise ValueError("Gold quote is missing the database time zone")
+                if set(record) == allowed | {"first_ingested_at_utc"}:
+                    continue
+            if set(record) != allowed:
+                raise ValueError(f"{name}: unexpected record fields")
 
 
 def main():
