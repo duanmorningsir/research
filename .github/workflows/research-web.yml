@@ -15,12 +15,17 @@ on:
         description: Test live sources from this branch without deploying Pages
         type: boolean
         default: false
+      source_probe:
+        description: Validate AKShare daily data and anonymous RSSHub on this branch
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   build:
+    if: github.event_name != 'workflow_dispatch' || inputs.publish || inputs.live_probe || !inputs.source_probe
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -86,3 +91,53 @@ jobs:
     steps:
       - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         id: deployment
+
+  daily-market-probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.source_probe
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install the pinned market adapter
+        run: |
+          python3 --version
+          python3 -m venv "$RUNNER_TEMP/market-venv"
+          "$RUNNER_TEMP/market-venv/bin/python" -m pip install --only-binary=:all: akshare==1.20.77
+      - name: Verify gold, A-share and US daily data
+        run: |
+          outcome=0
+          for asset in gold cn us; do
+            timeout 40s "$RUNNER_TEMP/market-venv/bin/python" -B scripts/probe_market_sources.py \
+              market "$asset" --start 2026-12-01 --end 2026-12-11 || {
+                printf 'Source check failed for %s (exit %s)\n' "$asset" "$?"
+                outcome=1
+              }
+          done
+          exit "$outcome"
+
+  rsshub-probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.source_probe
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check the public dynamic route with an anonymous RSSHub instance
+        env:
+          RSSHUB_IMAGE: diygod/rsshub@sha256:130448026a6ef8617a1a3d63ce0cad062f768ba6eb31b421c48c7958f2773233
+        run: |
+          docker run --rm --detach --name research-rsshub \
+            --publish 127.0.0.1:1200:1200 "$RSSHUB_IMAGE"
+          trap 'docker stop research-rsshub >/dev/null 2>&1 || true' EXIT
+          for attempt in {1..20}; do
+            if curl -fsS --max-time 2 -o /dev/null http://127.0.0.1:1200/healthz; then
+              python3 -B scripts/probe_market_sources.py rss
+              exit $?
+            fi
+            sleep 2
+          done
+          printf 'RSSHub did not become healthy\n'
+          exit 1
