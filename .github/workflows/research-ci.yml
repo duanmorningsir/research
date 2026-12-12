@@ -65,6 +65,7 @@ jobs:
           done
           psql -X -w --set=ON_ERROR_STOP=1 <<'SQL'
           alter role research_gold_pilot_writer password 'fixture-ci-writer';
+          alter role research_gold_quote_writer password 'fixture-ci-quote-writer';
           insert into public.research_gold_quote_versions (source, symbol, observed_at, usd_per_troy_ounce)
           values ('outside-pilot-fixture', 'XAU/USD', '2026-01-12T10:00:00Z', 1);
           SQL
@@ -77,3 +78,20 @@ jobs:
           for phase in initial replay replay; do
             psql -X -w --set=ON_ERROR_STOP=1 -f "supabase/pilot/pilot_${phase}.sql"
           done
+          export PGUSER=research_gold_quote_writer PGPASSWORD=fixture-ci-quote-writer
+          python3 -B - <<'PY'
+          import os
+          from supabase.persist_gold_quote import GOLD_PRICE_URL, persist_quote
+
+          quote = {"updated_utc": "2026-01-12T10:00:00+00:00", "usd_per_ounce": "3200.25"}
+          snapshot = {
+              "batch": {"mode": "live"},
+              "sources": {"gold-quote": {"attempt": {"url": GOLD_PRICE_URL}, "records": [quote]}},
+          }
+          persist_quote(snapshot, os.environ)
+          assert quote["usd_per_ounce"] == "3200.25"
+          first_ingested_at = quote["first_ingested_at_utc"]
+          persist_quote(snapshot, os.environ)
+          assert quote["first_ingested_at_utc"] == first_ingested_at
+          PY
+          test "$(psql -X -w -qAt -c 'select count(*) from public.research_gold_quote_versions')" = 1
