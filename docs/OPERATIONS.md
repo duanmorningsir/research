@@ -1,6 +1,6 @@
 # 运维与运行手册（OPERATIONS）
 
-状态：v0.1。当前覆盖 GitHub Actions、临时 SQLite 试点和 GitHub Pages；Supabase、定时生产采集和 AI 服务尚未验收。
+状态：v0.2。覆盖 GitHub Actions、Pages 发布与公开数据快照。Supabase 和 AI 服务仍待验收。
 
 ## 1. 环境职责
 
@@ -10,6 +10,7 @@
 | GitHub Actions | CI、采集试点、构建发布 | 已使用 |
 | GitHub Pages | 静态网页托管 | 已使用 |
 | SQLite | CI/临时数据试点 | 已使用，不持久化 |
+| `pages-data` | 保存成功的公开 JSON 快照和可回退版本 | 独立于 Pages 发布与 SQLite |
 | Supabase | 候选数据库与 Auth | 待验证 |
 | AI API | 内容理解和研究分析 | 未接入 |
 | 常驻云服务器 | 长时间任务/后端 | 暂不需要 |
@@ -35,24 +36,26 @@ npm --prefix web run build
 
 ## 3. GitHub Actions
 
-当前工作流：
-- `.github/workflows/p0-data-source-probe.yml`：手动触发公开来源连通/故障演练。
-- `.github/workflows/research-web.yml`：push/PR 用固定样本测试和构建。手动触发时，`live_probe=true` 只采集和构建。在 `main` 选择 `publish=true` 才会部署 Pages。黄金任一来源采集失败时，实时验收和发布任务会停止。
+| 工作流 | 触发方式 | 行为 |
+|---|---|---|
+| [Research CI](../.github/workflows/research-ci.yml) | 创建、重开或更新目标分支为 `main` 的 PR | 运行测试，用固定样本构建 |
+| [Research Pages CD](../.github/workflows/research-web.yml) | `main` 更新、数据采集成功完成，或手动触发 | 用当前 `main` 和 `pages-data` 最新成功快照发布 Pages。手动选择 `verify_only=true` 可在当前分支只验证构建 |
+| [Research Data Collection](../.github/workflows/research-data-collection.yml) | 每日 23:23 UTC，或在 `main` 手动触发 | 四个公开来源各请求一次，整批通过校验后更新 `pages-data:snapshot.json` |
+| [Research Source Probe](../.github/workflows/research-source-probe.yml) | 手动选择 `live_probe`、`source_probe` 或 `rsshub_private_probe` | 分别验收实时快照、AKShare 和匿名 RSSHub、登录态 RSSHub |
+| [P0 连通检查](../.github/workflows/p0-data-source-probe.yml) | 手动触发 | 检查 ECB 和美联储连通、故障和重跑 |
 
-尚未启用定时生产采集。增加 schedule 前必须核对源站更新和频率限制、Actions 配额、任务延迟/并发/超时、失败告警、持久化和暂停策略，并由用户确认。
+采集作业单次超时 5 分钟，失败状态单独记录。暂停定时更新可在 Actions 禁用 **Research Data Collection**，Pages CD 仍可用已有快照发布代码。
 
-手动运行 `research-web.yml` 的 `source_probe=true` 会分别检查 AKShare 日线和临时匿名 RSSHub。每个作业单独记录结果。该模式只做数据源验证。
-
-指定 UP 主路由为 `/bilibili/user/dynamic/3493095180077757`。手动运行 `research-web.yml` 的 `rsshub_private_probe=true` 时，现有 GitHub 环境 `rsshub-private` 提供 Secret `BILIBILI_COOKIE`。任务从 Cookie 的 `DedeUserID` 读取登录账号 UID。若该字段缺失，则读取同一环境的可选 Secret `BILIBILI_LOGIN_UID`。任务向临时 RSSHub 容器传入 `BILIBILI_COOKIE_<登录账号UID>`。验证只报告 HTTP 状态、错误类别及有效数目，作业结束后销毁容器。
+指定 UP 主路由为 `/bilibili/user/dynamic/3493095180077757`。在 `main` 手动选择 **Research Source Probe** 的 `rsshub_private_probe=true` 时，环境 `rsshub-private` 提供 Secret `BILIBILI_COOKIE`。登录账号 UID 来自 Cookie 的 `DedeUserID` 或同一环境的 Secret `BILIBILI_LOGIN_UID`。任务只报告 HTTP 状态、错误类别及有效条数，作业结束后销毁容器。
 
 ## 4. Pages 发布
 
 - Pages 使用 GitHub Actions 部署。
 - Vite base path 保持 `/research/`。
-- PR/push 构建不得意外发布实时或私有数据。
+- PR 构建使用固定样本。CD 只读取通过校验的公开快照。
 - 发布前检查 `web/data/` 和 `web/dist/` 仅包含允许公开字段。
 - 发布后访问线上地址，检查页面、资源、快照和原文链接。
-- 实时采集失败时保留上次已发布版本，不以空数据覆盖有效页面。
+- 实时采集失败时，`pages-data` 保留上次成功提交。需要回退数据时，将选定的历史快照作为 `pages-data` 新提交，再手动运行 CD。首个快照取自 [黄金页成功发布](https://github.com/duanmorningsir/research/actions/runs/48977763662)。
 
 ## 5. 秘密和权限
 
@@ -76,7 +79,7 @@ Supabase 启用前确认计划备份能力和保留期限；定期导出 schema 
 - 数据异常：暂停发布受影响数据，保存批次/版本证据，检查源格式和标准化器；修复后先重跑测试样本。
 - 凭据泄露：立即撤销并轮换，检查日志、提交历史、构建产物和访问记录。
 
-## 8. 上线生产定时任务前检查
+## 8. 上线持久化数据库和私有数据采集前检查
 
 - [ ] 数据写入跨 Actions 运行持久保留。
 - [ ] 幂等和版本修订测试通过。

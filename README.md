@@ -26,7 +26,7 @@
 | 静态托管 | GitHub Pages | 项目站点子路径 /research/ |
 | 采集 | Python 标准库脚本 | 当前验证 ECB XML 与美联储 RSS |
 | 试点存储 | SQLite | 工作流使用临时数据库，不是长期持久化存储 |
-| 自动化 | GitHub Actions | 当前有手动采集/发布和 CI 构建；定时生产采集尚未启用 |
+| 自动化 | GitHub Actions | PR 验证、Pages 部署、公开快照采集和来源探测独立运行。[运维手册](docs/OPERATIONS.md#3-github-actions) |
 | 目标数据库 | Supabase PostgreSQL | 候选，权限/RLS、配额、备份和写入验收待完成 |
 | AI 分析 | 未接入生产流程 | 待设计与验证 |
 

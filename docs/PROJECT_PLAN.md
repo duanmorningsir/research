@@ -23,7 +23,7 @@
 - Vue 3 + Vite 前端和 GitHub Pages 已部署。
 - Python 已验证 ECB 日频 EUR/USD XML 与 Federal Reserve RSS 最小采集链路。
 - SQLite 已验证批次、版本、幂等、单源失败和恢复；Actions 使用临时 SQLite，运行结束后数据不持久化。
-- 页面读取静态 JSON 快照；实时发布需手动触发并选择 publish。
+- 页面读取静态 JSON 快照。PR 验证、代码发布、公开快照采集和手动来源探测由独立工作流负责。[运维手册](OPERATIONS.md#3-github-actions)
 - 股票行情、标的资讯、博主观点、Supabase 持久化、AI 研究和 Notion 迁移尚未完成。
 
 详细证据见 [VALIDATION_LOG.md](VALIDATION_LOG.md)，实时状态见 [PROGRESS.md](PROGRESS.md)。
