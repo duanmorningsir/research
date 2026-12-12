@@ -17,6 +17,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.repository == 'duanmorningsir/research'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    environment: supabase-pilot
     permissions:
       contents: write
     steps:
@@ -29,6 +30,14 @@ jobs:
           trap 'rm -f "$db"' EXIT
           python3 -B scripts/p0_data_pipeline.py --db "$db" --live --include-gold
           python3 -B scripts/export_research_snapshot.py --db "$db" --output "$RUNNER_TEMP/snapshot.json"
+          python3 -B scripts/validate_public_snapshot.py "$RUNNER_TEMP/snapshot.json"
+      - name: Store and read back the Gold API quote
+        env:
+          GOLD_DATABASE_URL: ${{ secrets.SUPABASE_GOLD_WRITER_DB_URL }}
+          GOLD_PROJECT_REF: ${{ vars.SUPABASE_PILOT_PROJECT_REF }}
+          GOLD_CA_CERT: ${{ secrets.SUPABASE_PILOT_CA_CERT }}
+        run: |
+          python3 -B -m supabase.persist_gold_quote "$RUNNER_TEMP/snapshot.json"
           python3 -B scripts/validate_public_snapshot.py "$RUNNER_TEMP/snapshot.json"
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
