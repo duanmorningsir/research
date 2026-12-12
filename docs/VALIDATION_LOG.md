@@ -85,7 +85,7 @@
 | 股票行情源公开使用 | 未执行 | 已取样历史 OHLC，仍需同口径交叉核对、授权检查及成交量口径确认 |
 | 标的相关资讯持续更新 | 未执行 | 自动发现新文章，核对标的关联、去重及原文链接 |
 | 博主持续更新、观点与字幕 | 未执行 | 登录态单次订阅已通过，仍需核验黄金相关内容、持续更新和可用字段 |
-| Supabase 持久化 | 未执行 | 跨运行读写、migration、RLS 权限矩阵和恢复测试 |
+| Supabase 持久化 | 已验证（隔离试点） | 迁移、跨运行读写和试点 RLS 已通过。托管备份恢复、配额、生产采集待验收 |
 | 定时生产采集 | 未执行 | 配额/频率/告警/暂停/持久化验收后启用 |
 | AI 研究 | 未执行 | 输入证据、引用、版本、反证和不确定性可追溯 |
 | Notion 迁移 | 未执行 | 样本对账、幂等、失败清单和回滚通过 |
@@ -115,6 +115,14 @@
 - [首轮 Research CI](https://github.com/duanmorningsir/research/actions/runs/48988902364) 的构建通过，PostgreSQL 迁移与 owner 拒绝已执行。runner 缺少 `rg`，作业在核对预期错误时提前退出，改用系统 `grep` 后继续验证。
 - [第二轮 Research CI](https://github.com/duanmorningsir/research/actions/runs/48989101601) 的构建通过，容器健康检查未通过。恢复首轮可用的 `pg_isready` 配置后重跑数据库回归。
 
-## 11. 新增验收记录模板
+## 11. Supabase 托管试点验收（2026-12-12，Asia/Shanghai）
+
+- [PR #4](https://github.com/duanmorningsir/research/pull/4) 已合并。托管验收使用 `main` 的 `e71c23b`，合并前[构建和数据库回归](https://github.com/duanmorningsir/research/actions/runs/48989453114)通过。
+- Supabase MCP 在空白专用测试库执行仓库中两条 SQL，并在同一事务记录迁移。回读版本为 `20261212134300` 和 `20261212144500`。托管表启用 RLS，专用登录为非超级用户且没有 `BYPASSRLS`，表有两条试点策略。
+- [首次 initial](https://github.com/duanmorningsir/research/actions/runs/48992770998) 因共享连接池证书无法由 runner 系统 CA 验证而退出。配置 Supabase 官方 CA 后保留 `verify-full`，专用角色连接成功。凭据由仅允许 `main` 的 GitHub 环境提供。
+- `gh workflow run supabase-pilot.yml --ref main -f phase=initial` 退出成功。MCP 回读 1 条合成原始报价。随后 `gh workflow run supabase-pilot.yml --ref main -f phase=replay` 退出成功，证实独立连接能回读上次写入，重复报价新增 0 条，修订价作为第二个版本保留。MCP 再次回读 2 条，原始版本入库时间一致。[initial](https://github.com/duanmorningsir/research/actions/runs/48992889546) · [replay](https://github.com/duanmorningsir/research/actions/runs/48992969231)
+- 验收限于合成黄金报价。真实采集、托管配额和备份恢复仍待验证。
+
+## 12. 新增验收记录模板
 
 每次记录：日期/时区、代码 commit、工作流和 run URL、runner/环境、命令、输入范围、预期结果、实际结果、退出码、样本/日志位置、已知限制、是否允许进入生产。敏感信息必须脱敏。
