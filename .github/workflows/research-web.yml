@@ -19,13 +19,17 @@ on:
         description: Validate AKShare daily data and anonymous RSSHub on this branch
         type: boolean
         default: false
+      rsshub_private_probe:
+        description: Validate the Bilibili feed with the rsshub-private environment
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   build:
-    if: github.event_name != 'workflow_dispatch' || inputs.publish || inputs.live_probe || !inputs.source_probe
+    if: github.event_name != 'workflow_dispatch' || inputs.publish || inputs.live_probe || (!inputs.source_probe && !inputs.rsshub_private_probe)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -134,6 +138,62 @@ jobs:
           trap 'docker stop research-rsshub >/dev/null 2>&1 || true' EXIT
           for attempt in {1..20}; do
             if curl -fsS --max-time 2 -o /dev/null http://127.0.0.1:1200/healthz; then
+              python3 -B scripts/probe_market_sources.py rss
+              exit $?
+            fi
+            sleep 2
+          done
+          printf 'RSSHub did not become healthy\n'
+          exit 1
+
+  rsshub-private-probe:
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.rsshub_private_probe &&
+      github.repository == 'duanmorningsir/research' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/gold-research-pilot')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: rsshub-private
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Pull the pinned RSSHub image
+        run: docker pull 'diygod/rsshub@sha256:130448026a6ef8617a1a3d63ce0cad062f768ba6eb31b421c48c7958f2773233'
+      - name: Verify the specified Bilibili dynamic feed
+        env:
+          RSSHUB_COOKIE: ${{ secrets.BILIBILI_COOKIE }}
+          BILIBILI_LOGIN_UID: ${{ secrets.BILIBILI_LOGIN_UID }}
+        run: |
+          if [[ -z "$RSSHUB_COOKIE" ]]; then
+            printf 'rsshub-private secret BILIBILI_COOKIE is unavailable\n'
+            exit 1
+          fi
+          if [[ "$RSSHUB_COOKIE" == *$'\r'* || "$RSSHUB_COOKIE" == *$'\n'* ]]; then
+            printf 'BILIBILI_COOKIE must be a single Cookie header value\n'
+            exit 1
+          fi
+          uid_pattern='(^|[[:blank:];])DedeUserID=([0-9]+)([[:blank:];]|$)'
+          if [[ "$RSSHUB_COOKIE" =~ $uid_pattern ]]; then
+            BILIBILI_LOGIN_UID="${BASH_REMATCH[2]}"
+          fi
+          if [[ ! "$BILIBILI_LOGIN_UID" =~ ^[0-9]+$ ]]; then
+            printf 'BILIBILI_COOKIE lacks DedeUserID and the BILIBILI_LOGIN_UID secret is unavailable or invalid\n'
+            exit 1
+          fi
+
+          unset BASH_REMATCH
+          cookie_variable="BILIBILI_COOKIE_${BILIBILI_LOGIN_UID}"
+          export "$cookie_variable=$RSSHUB_COOKIE"
+          unset RSSHUB_COOKIE BILIBILI_LOGIN_UID
+          trap 'docker stop research-rsshub-private >/dev/null 2>&1 || true' EXIT
+          docker run --pull never --rm --detach --name research-rsshub-private \
+            --log-driver none --publish 127.0.0.1:1200:1200 --env "$cookie_variable" \
+            'diygod/rsshub@sha256:130448026a6ef8617a1a3d63ce0cad062f768ba6eb31b421c48c7958f2773233' >/dev/null
+          unset "$cookie_variable" cookie_variable
+
+          for attempt in {1..20}; do
+            if curl -fsS --max-time 2 -o /dev/null http://127.0.0.1:1200/healthz 2>/dev/null; then
               python3 -B scripts/probe_market_sources.py rss
               exit $?
             fi

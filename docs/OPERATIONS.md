@@ -43,7 +43,7 @@ npm --prefix web run build
 
 手动运行 `research-web.yml` 的 `source_probe=true` 会分别检查 AKShare 日线和临时匿名 RSSHub。每个作业单独记录结果。该模式只做数据源验证。
 
-指定 UP 主路由为 `/bilibili/user/dynamic/3493095180077757`。如获准采用登录态，把 `BILIBILI_COOKIE_<登录账号UID>` 写入自托管 RSSHub 的服务端 Secret 或私有部署平台的 Secret 环境变量。路径使用订阅目标的 UID，变量后缀使用提供登录态的账号 UID。仓库、公开 Actions、URL、日志和 Pages 都不放 Cookie。
+指定 UP 主路由为 `/bilibili/user/dynamic/3493095180077757`。手动运行 `research-web.yml` 的 `rsshub_private_probe=true` 时，现有 GitHub 环境 `rsshub-private` 提供 Secret `BILIBILI_COOKIE`。任务从 Cookie 的 `DedeUserID` 读取登录账号 UID。若该字段缺失，则读取同一环境的可选 Secret `BILIBILI_LOGIN_UID`。任务向临时 RSSHub 容器传入 `BILIBILI_COOKIE_<登录账号UID>`。验证只报告 HTTP 状态、错误类别及有效数目，作业结束后销毁容器。
 
 ## 4. Pages 发布
 
