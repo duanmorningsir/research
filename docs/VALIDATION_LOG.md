@@ -123,3 +123,8 @@
 
 - `Research CI` 使用临时 PostgreSQL 应用迁移，并以独立报价角色两次写入同一条报价。验收读回价格一致、首写时间一致、角色可见的版本数为 1。
 - 线上通过 `Research Data Collection` 采集已公开的 Gold API 报价，回读通过后发布快照。比较 Supabase 行、公开快照与黄金卡片的来源更新时间和首次入库时间。托管证据待采集及发布运行回读。
+
+## 投研工作台前端改造（2026-12-13，Asia/Shanghai）
+
+- `npm --prefix web run build` 构建了 `/research/` 静态产物，`py -3.12 -B -m unittest discover -s tests -v` 的 13 项数据测试通过。
+- Playwright 使用公开快照在 1440、900、740、390 和 320 px 核对桌面和手机布局，验证汇率图切换、资讯筛选、黄金深链接、采集证据展开及失败重试。
