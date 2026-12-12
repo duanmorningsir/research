@@ -2,7 +2,8 @@
 
 最后更新：2026-12-12（Asia/Shanghai）  
 默认分支：main  
-当前工作分支：docs/documentation-refactor
+当前工作分支：docs/documentation-refactor  
+审阅入口：[PR #1](https://github.com/duanmorningsir/research/pull/1)
 
 ## 1. 当前阶段结论
 
@@ -19,7 +20,7 @@
 | SQLite 样本管道 | 已验证 | 幂等、版本、单源失败和恢复测试 |
 | 临时 SQLite 实时试点 | 已验证（单次/重跑） | 两源重跑新增 0 条；不是跨运行持久化 |
 | 静态快照导出与 Pages 发布 | 已验证（试点） | 实时快照和线上页面验收见 VALIDATION_LOG |
-| 文档治理 | 待验证 | 本分支已新增/拆分文档，待链接、CI 和 PR 审阅 |
+| 文档治理 | 待审阅 | 文档已提交到 PR #1；当前 head 的 GitHub Actions build 检查通过，待用户审阅/合并 |
 | 股票行情来源 | 待开始 | 尚未对目标股票源完成 runner 测试 |
 | 标的相关资讯 | 待开始 | 尚未完成标的关联规则与来源验证 |
 | 博主内容与字幕 | 待开始 | 平台访问、字幕、转录和授权逐项待验证 |
@@ -40,7 +41,7 @@
 
 **边界：** 当前 research-web.yml 使用临时 SQLite，运行结束后删除；不是持久化数据库。页面快照是公开静态产物。实时发布需手动触发并选择 publish，尚无定时生产采集。
 
-## 4. 文档重构本次交付
+## 4. 文档重构交付
 
 分支：`docs/documentation-refactor`
 
@@ -58,11 +59,11 @@
 
 保留：
 - `docs/PROJECT_PLAN.md`：精简为目标、边界、阶段和里程碑。
-- `docs/OPEN_SOURCE.md`：保留候选只读调研，正式采用仍需固定版本和测试证据。
+- `docs/OPEN_SOURCE.md`：保留候选只读调研，增加许可证、版本和采用门槛。
 
 ## 5. 当前阻塞与风险
 
-1. 文档分支尚未通过 PR/CI 审阅，不能视为已合并。
+1. 文档重构 PR 尚未合并；GitHub Actions 的 build 检查已通过，但仍需用户审阅。
 2. 尚未选择并验证首个真实股票行情源。
 3. 当前公开 Pages 不适合展示私有笔记或未公开研究。
 4. Supabase 尚未通过 RLS、服务端写入、配额、备份和恢复验收。
@@ -72,9 +73,7 @@
 
 ## 6. 下一步
 
-- [ ] 审阅本分支所有 Markdown 链接和文档交叉引用。
-- [ ] 运行现有 Python 测试和 Vue 构建；通过 PR 的 GitHub Actions 检查。
-- [ ] 审阅并合并文档重构 PR。
+- [ ] 完成 PR #1 的人工审阅并合并。
 - [ ] 与用户确认首个股票标的及首位博主；若复用此前关注对象，先核对账号和来源。
 - [ ] 对行情、资讯、博主来源做只读条款核验和 Actions runner 小样本测试。
 - [ ] 设计并实现 instruments 和 source adapter 的最小业务模型。
