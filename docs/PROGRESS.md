@@ -2,7 +2,7 @@
 
 最后更新：2026-12-12（Asia/Shanghai）  
 默认分支：main  
-当前工作分支：codex/supabase-pilot-permissions（接续 PR #4）
+当前部署分支：main（Supabase 试点基线 `e71c23b`）
 
 文档基线：[已合并的 PR #1](https://github.com/duanmorningsir/research/pull/1)
 
@@ -27,7 +27,7 @@
 | 多市场日线 | 已验证（取样） | Actions 取得 Au99.99、600519、AAPL 各 9 条日线，统一字段。授权与页面接入待验收 |
 | 标的相关资讯 | 待验证 | 已核验一条世界银行资讯的标题、日期、黄金关联和原文链接 |
 | 博主动态订阅 | 已验证（单次取样） | Actions 通过 `rsshub-private` 获取指定账号 12 条有链接和发布时间的动态。黄金观点与字幕待验证 |
-| Supabase PostgreSQL | 待验证 | PR #4 增加专用写入身份和列权限，托管项目、跨 Actions 写入、配额及托管恢复待验收 |
+| Supabase PostgreSQL | 已验证（托管隔离试点） | 版本化迁移、真实角色权限及跨 Actions 写入回读通过。生产配额、备份恢复及实际采集待验收 |
 | 公开快照定时更新 | 待验证 | 每日一次写入 `pages-data`，实际调度和自动发布待合并后验收 |
 | AI 投研分析 | 待开始 | 尚未接入持久化输入与报告版本链 |
 | Notion 迁移 | 待开始 | 尚无数据盘点和样本对账证据 |
@@ -69,7 +69,7 @@
 1. Au99.99 日线已取样，公开展示权待核验。它是人民币/克，与现有美元金价保留为独立序列。
 2. 已获取指定 B 站账号的动态订阅。黄金相关原帖、可展示字段和观点仍待核验。
 3. 当前公开 Pages 不适合展示私有笔记或未公开研究。
-4. Supabase 尚未通过 RLS、服务端写入、配额、备份和恢复验收。
+4. Supabase 已通过合成报价的托管隔离试点。生产配额、备份和恢复待验收。
 5. 第三方内容平台的访问、字幕获取、留存及再发布权限需逐个平台确认。
 6. 定时任务上线前需验证持久化、配额、限频、失败告警和暂停策略。
 7. AI 研究尚无输入证据、版本和引用链实现。
@@ -80,14 +80,16 @@
 - [x] 确认首个标的为黄金和指定的 B 站动态主页。
 - [x] 黄金页 PR 已合入，Pages CD 通过。
 - [ ] 接入有明确展示权限的黄金日线。核验已取样动态的黄金相关性与可用字段，再验收博主观点。
-- [ ] 完成 PR #4 权限回归和审查，再验收托管 Supabase 的跨运行读写、配额、区域连通和恢复。
+- [x] 完成 PR #4 权限回归与审查，并验收托管试点跨运行读写。
+- [ ] 验证托管方案配额和备份恢复，再评估真实黄金报价采集接入。
 
 ## 7. 本地接手核对（2026-12-12，Asia/Shanghai）
 
-- 本地 `main` 与 GitHub `main` 均为 `f6ba39e`。黄金页和工作流拆分已合入，最近一次 [Pages CD](https://github.com/duanmorningsir/research/actions/runs/48980183550) 成功，[站点](https://duanmorningsir.github.io/research/) 返回 HTTP 200。定时采集与自动发布仍待实际调度证据。
-- Supabase 黄金报价隔离试点保存在 [PR #4](https://github.com/duanmorningsir/research/pull/4)（`origin/feat/supabase-isolated-pilot`，`03ba58a`），尚未合并。[Research CI](https://github.com/duanmorningsir/research/actions/runs/48982908129) 通过。PR 记录了隔离 PostgreSQL 的迁移、幂等、版本保留和恢复演练，托管 Supabase 尚待验收。
+- 黄金页和工作流拆分已合入，[基于 `e71c23b` 的 Pages CD](https://github.com/duanmorningsir/research/actions/runs/48990518763) 成功。公开站点继续使用 `pages-data`。定时采集与自动发布仍待实际调度证据。
+- [PR #4](https://github.com/duanmorningsir/research/pull/4) 已合入 `main`（`e71c23b`）。合并前 [Research CI](https://github.com/duanmorningsir/research/actions/runs/48989453114) 的构建和临时 PostgreSQL 回归均通过。
 - PR #4 针对[两条权限审查意见](https://github.com/duanmorningsir/research/pull/4#pullrequestreview-6313244811)新增迁移和真实连接回归。Actions 使用专用非 owner 登录角色，`INSERT` 限于报价字段，入库时间由数据库生成。既有 `service_role` 表权限随迁移撤回。
-- 已将 GitHub 环境 `supabase-pilot` 的部署分支限制到 `main` 并回读确认。环境已有旧 `SUPABASE_PILOT_DB_URL` 和 `SUPABASE_PILOT_PROJECT_REF`。托管验收前在专用测试项目应用版本化迁移、设置写入角色密码，并配置新的 `SUPABASE_PILOT_WRITER_DB_URL`。修复经审查合入后，依次执行 `initial`、`replay`，保留运行链接和跨运行回读证据。[操作步骤](../supabase/README.md)
+- 托管专用库通过 Supabase MCP 执行两条版本化迁移并回读迁移历史。GitHub 环境 `supabase-pilot` 限制到 `main`，已配置专用写入 Secret `SUPABASE_PILOT_WRITER_DB_URL` 和官方 CA `SUPABASE_PILOT_CA_CERT`。现有管理员 Secret 独立保留。[操作步骤](../supabase/README.md)
+- 两次独立试点运行通过。`initial` 后回读一条合成原始报价，`replay` 后回读原始与修订两个版本，原始入库时间一致。[initial](https://github.com/duanmorningsir/research/actions/runs/48992889546) · [replay](https://github.com/duanmorningsir/research/actions/runs/48992969231)
 - 本地默认 Python 3.10 执行 `python -B -m unittest discover -s tests -v` 得到 11 通过、1 失败，黄金样本的 `Z` 时间戳无法被该版本的 `datetime.fromisoformat` 解析。Python 3.12 复跑受当前 Windows 沙箱临时目录权限阻塞。
 
 ## 8. 每次交接必须记录
@@ -97,4 +99,5 @@
 ## 9. 黄金报价接入 Supabase
 
 - 现有公开采集流程写入并回读 Gold API 的 XAU/USD 参考价，再发布 Pages 快照。黄金卡片显示来源更新时间和 Supabase 首次入库时间。
-- 接入范围限于现有单点公开报价。采集、数据库写入或回读校验失败时保留上次成功快照。托管写入、重跑和页面回读以 Actions 与线上证据验收。
+- [PR #6](https://github.com/duanmorningsir/research/pull/6) 已合入 `main`（`b99c9f7`）。[真实采集](https://github.com/duanmorningsir/research/actions/runs/48994287382)和[公开发布](https://github.com/duanmorningsir/research/actions/runs/48994314468)通过。托管记录、公开快照和线上黄金卡片的价格和时间一致，托管复放新增 0 条。
+- 接入范围限于现有单点公开报价。采集、数据库写入或回读校验失败时保留上次成功快照。配额与备份恢复、历史日线仍待验收。
