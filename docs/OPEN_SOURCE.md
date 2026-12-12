@@ -1,17 +1,44 @@
 # 开源候选只读调研
 
-2026-12-12 · [项目计划](PROJECT_PLAN.md) · P0-02 进行中
+更新日期：2026-12-12 · [项目计划](PROJECT_PLAN.md) · P0-02 进行中
 
-本轮查看七个上游项目的公开仓库、README、可见目录和许可证标示。表中许可为仓库级初筛。目标模块的固定版本、有效许可、第三方依赖、数据条款与实际云端运行仍待验收。
+本文件记录候选项目，不代表已采用。此前只查看了上游公开仓库、README、可见目录和许可证标示；仓库级许可证仅作初筛。目标模块的固定版本、传递依赖、数据条款和目标云端运行仍待验收。
 
-| 候选 | 上游标示 | 已看到的入口与拟验证的复用范围 |
-| --- | --- | --- |
-| [Daily Stock Analysis](https://github.com/ZhuLinsen/daily_stock_analysis) | MIT | 仓库首页列出 `data_provider/`，[根许可证](https://github.com/ZhuLinsen/daily_stock_analysis/blob/main/LICENSE)可读。优先定位一个日线适配器及其上游数据源授权，用固定标的和日期在 runner 取样 |
-| [TrendRadar](https://github.com/sansan0/TrendRadar) | GPL-3.0 | 首页列出 `.github/` 和 `trendradar/`，README 描述 RSS 与聚合。先参考配置、去重及调度思路，逐文件确认许可义务后再考虑复用 |
-| [RSSHub](https://github.com/DIYgod/RSSHub) | AGPL-3.0 | 上游提供路由文档。选一个目标站点，分别核查源站条款、路由权限、响应时延与低频调用稳定性。首轮连通性可先用发布者直接提供的 RSS |
-| [World Monitor](https://github.com/koala73/worldmonitor) | README 标明 AGPL-3.0-only（源代码） | 参考宏观信息分类、看板信息架构和来源展示。代码、自带素材与数据各自的许可需要单独核对 |
-| [Lightweight Charts](https://github.com/tradingview/lightweight-charts) | Apache-2.0 | README 提到 TradingView 链接与署名。用一小组行情样本验证 K 线、时间口径、署名和 Pages 子路径构建 |
-| [Apache ECharts](https://github.com/apache/echarts) | Apache-2.0 | 根目录含 LICENSE 和 NOTICE。若第一版需要市场对比图，单独验证按需引入、包体和所用资源的许可 |
-| [Vben Admin](https://github.com/vbenjs/vue-vben-admin) | MIT | 上游是 Vue/Vite monorepo。当前参考导航与看板结构，待需求明确后再评估单个应用的构建体量及静态部署依赖 |
+## 1. 候选项目
 
-下一次优先固定 Daily Stock Analysis 的一个版本，阅读目标适配器及依赖清单，同时选择一个发布者提供的公开 RSS。分别确认服务条款、最小字段和可公开的样本，再用项目自己的 GitHub Actions runner 验证手动运行、失败记录和重跑。仅在取得运行链接及脱敏样例后更新验收状态。图表依赖留到网页阶段做小样例比较。
+| 候选 | 上游标示（初筛） | 优先研究范围 | 当前结论 |
+|---|---|---|---|
+| [Daily Stock Analysis](https://github.com/ZhuLinsen/daily_stock_analysis) | MIT | `data_provider/` 中一个日线适配器、多源降级、Actions 入口 | 优先源码审查；未采用 |
+| [TrendRadar](https://github.com/sansan0/TrendRadar) | GPL-3.0 | RSS 聚合、去重、筛选和调度思路 | 先借鉴设计；代码复用前逐文件审查义务 |
+| [RSSHub](https://github.com/DIYgod/RSSHub) | AGPL-3.0 | 目标平台路由、部署依赖和公开 RSS 可用性 | 优先寻找现成公开 RSS；未部署 |
+| [World Monitor](https://github.com/koala73/worldmonitor) | README 标示 AGPL-3.0-only（源代码） | 宏观信息分类、看板信息架构、来源目录 | 优先借鉴 UI/信息组织；代码未采用 |
+| [Lightweight Charts](https://github.com/tradingview/lightweight-charts) | Apache-2.0 | K 线组件、时间口径、署名、Pages 子路径 | 网页图表阶段做小样例 |
+| [Apache ECharts](https://github.com/apache/echarts) | Apache-2.0 | 统计图、热力图、按需引入和包体 | 按页面需求评估 |
+| [Vben Admin](https://github.com/vbenjs/vue-vben-admin) | MIT | Vue/Vite 导航和后台壳层、构建体量 | 先评估是否过重 |
+
+## 2. 采用前必须完成的检查
+
+每个候选项目单独记录：
+1. 上游仓库 URL、审查日期、固定 tag/commit SHA；不要只记录 main/master。
+2. 根 LICENSE 与目标目录/文件的实际许可证；检查 NOTICE、署名要求和商标限制。
+3. 传递依赖、前端资源、模型、字体和样例数据的独立许可证。
+4. 是否要求公开修改后的源代码、网络服务分发或其他 copyleft 义务；有疑问先不引入并寻求合规确认。
+5. 目标模块与当前 Vue + Python + Actions + Pages 架构的适配程度。
+6. 是否需要常驻服务器、数据库、账号、密钥或付费 API。
+7. 上游数据源的访问、缓存、存储、摘要、展示和再发布条款。
+8. 在本仓库目标 runner/构建环境做最小冒烟测试，记录日志和产物。
+9. 比较直接依赖、提取小模块、仅借鉴设计或自行实现的维护成本。
+10. 明确采用/暂缓/拒绝决定和理由。
+
+## 3. 状态定义
+
+- 候选：已发现，尚未审查。
+- 已初审：已看 README/许可证入口，仍需模块和依赖检查。
+- 待测试：范围和固定版本已选，尚无目标环境运行证据。
+- 已验证可用：目标环境冒烟测试通过；不代表已批准进入生产。
+- 已采用：许可证、数据条款、技术适配和测试均通过，已记录引入位置及升级策略。
+- 暂缓/拒绝：记录原因和替代方案。
+
+## 4. 下一步建议
+
+优先固定 Daily Stock Analysis 的一个 commit，审查目标行情 adapter 和依赖清单；同时选一个发布者直接提供的公开 RSS 做最小样本。分别核对源站条款、字段和公开使用范围，再在项目 Actions runner 验证成功、失败和重跑。图表依赖等实际 UI 需求明确后再做对比。不要为了“复用开源”整体引入需要常驻服务器的大型应用。
