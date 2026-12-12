@@ -1,0 +1,4 @@
+/web/data/snapshot.json
+/web/dist/
+/web/node_modules/
+__pycache__/

@@ -95,6 +95,27 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(corrected["sources"][0]["versions_added"], 1)
         self.assertEqual(self.query("SELECT COUNT(*) FROM record_versions WHERE record_key = ?", (key,)), [(2,)])
 
+    def test_dashboard_export_uses_last_success_for_failed_source(self):
+        first = self.run_import()
+        (self.samples / "ecb.xml").write_text("<invalid", encoding="utf-8")
+        failed = self.run_import(expected_exit=1)
+        output = self.db.with_name("snapshot.json")
+        subprocess.run(
+            [sys.executable, "-B", str(ROOT / "scripts" / "export_research_snapshot.py"),
+             "--db", str(self.db), "--output", str(output), "--mode", "sample"],
+            check=True,
+        )
+        snapshot = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(snapshot["batch"]["id"], failed["batch_id"])
+        ecb = snapshot["sources"]["ecb"]
+        self.assertEqual(ecb["attempt"]["error"], "ParseError")
+        self.assertEqual(ecb["evidence"]["batch_id"], first["batch_id"])
+        self.assertEqual(len(ecb["records"]), 2)
+        self.assertEqual(ecb["records"][0]["usd_per_eur"], "1.082")
+        news = snapshot["sources"]["federal-reserve"]
+        self.assertEqual(news["evidence"]["batch_id"], failed["batch_id"])
+        self.assertEqual(len(news["records"]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
