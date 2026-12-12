@@ -1,0 +1,7 @@
+{
+  "name": "mornlight-research-tools",
+  "private": true,
+  "devDependencies": {
+    "supabase": "3.6.0"
+  }
+}
