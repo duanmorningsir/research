@@ -28,48 +28,8 @@ jobs:
           persist-credentials: false
       - name: Run the selected test phase against the isolated project
         env:
-          PILOT_DATABASE_URL: ${{ secrets.SUPABASE_PILOT_DB_URL }}
+          PILOT_DATABASE_URL: ${{ secrets.SUPABASE_PILOT_WRITER_DB_URL }}
           PILOT_CA_CERT: ${{ secrets.SUPABASE_PILOT_CA_CERT }}
           PILOT_PROJECT_REF: ${{ vars.SUPABASE_PILOT_PROJECT_REF }}
           PILOT_PHASE: ${{ inputs.phase }}
-          PGCONNECT_TIMEOUT: '15'
-        run: |
-          export PILOT_CA_PATH=/etc/ssl/certs/ca-certificates.crt
-          if [[ -n "$PILOT_CA_CERT" ]]; then
-            PILOT_CA_PATH="$(mktemp "$RUNNER_TEMP/supabase-pilot-ca.XXXXXX")"
-            trap 'rm -f "$PILOT_CA_PATH"' EXIT
-            printf '%s\n' "$PILOT_CA_CERT" > "$PILOT_CA_PATH"
-            openssl x509 -in "$PILOT_CA_PATH" -noout
-          fi
-          unset PILOT_CA_CERT
-          pilot_dsn="$(python3 - <<'PY'
-          import os
-          import re
-          from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
-
-          ref = os.environ["PILOT_PROJECT_REF"]
-          try:
-              dsn = urlsplit(os.environ["PILOT_DATABASE_URL"])
-          except ValueError:
-              raise SystemExit("Invalid pilot database URL.") from None
-          host = dsn.hostname or ""
-          if not re.fullmatch(r"[a-z0-9]{20}", ref) or dsn.scheme not in ("postgres", "postgresql"):
-              raise SystemExit("Configure the isolated Supabase project reference and database URL.")
-          direct = host == f"db.{ref}.supabase.co"
-          pooler = host.endswith(".pooler.supabase.com") and dsn.username == f"postgres.{ref}"
-          if not (direct or pooler) or not dsn.password:
-              raise SystemExit("The database URL does not match the configured pilot project.")
-          options = dict(parse_qsl(dsn.query))
-          if set(options) - {"sslmode", "sslrootcert"}:
-              raise SystemExit("Unexpected database URL options for the pilot.")
-          options.update(sslmode="verify-full", sslrootcert=os.environ["PILOT_CA_PATH"])
-          print(urlunsplit(dsn._replace(query=urlencode(options), fragment="")))
-          PY
-          )"
-          unset PILOT_DATABASE_URL
-          case "$PILOT_PHASE" in
-            initial) psql -X --set=ON_ERROR_STOP=1 "$pilot_dsn" -f supabase/pilot/pilot_initial.sql ;;
-            replay) psql -X --set=ON_ERROR_STOP=1 "$pilot_dsn" -f supabase/pilot/pilot_replay.sql \
-                -f supabase/pilot/pilot_access.sql ;;
-            *) exit 1 ;;
-          esac
+        run: python3 -B supabase/pilot/run_hosted.py

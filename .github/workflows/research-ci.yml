@@ -31,3 +31,49 @@ jobs:
         working-directory: web
       - run: npm run build
         working-directory: web
+
+  supabase-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17.9-bookworm
+        env:
+          POSTGRES_PASSWORD: fixture-ci-admin
+        ports:
+          - 5432/tcp
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify migration and separate writer sessions in a disposable database
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+          PGDATABASE: postgres
+          PGUSER: postgres
+          PGPASSWORD: fixture-ci-admin
+        run: |
+          psql -X -w --set=ON_ERROR_STOP=1 <<'SQL'
+          create role anon;
+          create role authenticated;
+          create role service_role bypassrls;
+          SQL
+          for migration in supabase/migrations/*.sql; do
+            psql -X -w --set=ON_ERROR_STOP=1 -f "$migration"
+          done
+          psql -X -w --set=ON_ERROR_STOP=1 <<'SQL'
+          alter role research_gold_pilot_writer password 'fixture-ci-writer';
+          insert into public.research_gold_quote_versions (source, symbol, observed_at, usd_per_troy_ounce)
+          values ('outside-pilot-fixture', 'XAU/USD', '2026-01-12T10:00:00Z', 1);
+          SQL
+          if psql -X -w --set=ON_ERROR_STOP=1 -f supabase/pilot/pilot_initial.sql > "$RUNNER_TEMP/pilot-owner.log" 2>&1; then
+            echo 'The pilot accepted an owner login.' >&2
+            exit 1
+          fi
+          rg -F 'The pilot requires a direct login as the restricted writer' "$RUNNER_TEMP/pilot-owner.log"
+          export PGUSER=research_gold_pilot_writer PGPASSWORD=fixture-ci-writer
+          for phase in initial replay replay; do
+            psql -X -w --set=ON_ERROR_STOP=1 -f "supabase/pilot/pilot_${phase}.sql"
+          done

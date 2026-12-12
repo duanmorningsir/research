@@ -2,7 +2,7 @@
 
 最后更新：2026-12-12（Asia/Shanghai）  
 默认分支：main  
-当前工作分支：feat/gold-research-pilot
+当前工作分支：codex/supabase-pilot-permissions（接续 PR #4）
 
 文档基线：[已合并的 PR #1](https://github.com/duanmorningsir/research/pull/1)
 
@@ -21,13 +21,13 @@
 | SQLite 样本管道 | 已验证 | 幂等、版本、单源失败和恢复测试 |
 | 临时 SQLite 实时试点 | 已验证（单次/重跑） | 两源重跑新增 0 条；不是跨运行持久化 |
 | 静态快照导出与 Pages 发布 | 已验证（试点） | 实时快照和线上页面验收见 VALIDATION_LOG |
-| 工作流拆分 | 待验证 | `pages-data` 已初始化，独立 CI、CD、采集和手动探测待切换 |
+| 工作流拆分 | 待验证 | 已合入 `main`，独立 CI 与 Pages CD 已通过，实际定时采集及自动发布待验证 |
 | 文档治理 | 已验证 | PR #1 已合并，main 构建通过 |
 | 黄金参考报价 | 待验证 | 云实例通过真实报价与重跑，历史日线需单独接入 |
 | 多市场日线 | 已验证（取样） | Actions 取得 Au99.99、600519、AAPL 各 9 条日线，统一字段。授权与页面接入待验收 |
 | 标的相关资讯 | 待验证 | 已核验一条世界银行资讯的标题、日期、黄金关联和原文链接 |
 | 博主动态订阅 | 已验证（单次取样） | Actions 通过 `rsshub-private` 获取指定账号 12 条有链接和发布时间的动态。黄金观点与字幕待验证 |
-| Supabase PostgreSQL | 待验证 | 本地隔离数据库的重放去重、修订留存、角色权限、备份恢复通过。托管项目、跨 Actions 写入、配额及托管恢复待验收 |
+| Supabase PostgreSQL | 待验证 | PR #4 增加专用写入身份和列权限，托管项目、跨 Actions 写入、配额及托管恢复待验收 |
 | 公开快照定时更新 | 待验证 | 每日一次写入 `pages-data`，实际调度和自动发布待合并后验收 |
 | AI 投研分析 | 待开始 | 尚未接入持久化输入与报告版本链 |
 | Notion 迁移 | 待开始 | 尚无数据盘点和样本对账证据 |
@@ -78,10 +78,18 @@
 
 - [x] 完成 PR #1 的审阅并合并。
 - [x] 确认首个标的为黄金和指定的 B 站动态主页。
-- [ ] 审阅黄金页 PR，核对真实报价、关联资讯和预览。
+- [x] 黄金页 PR 已合入，Pages CD 通过。
 - [ ] 接入有明确展示权限的黄金日线。核验已取样动态的黄金相关性与可用字段，再验收博主观点。
-- [ ] 单独评估 Supabase：配额、区域连通、RLS、备份/恢复和安全密钥。
+- [ ] 完成 PR #4 权限回归和审查，再验收托管 Supabase 的跨运行读写、配额、区域连通和恢复。
 
-## 7. 每次交接必须记录
+## 7. 本地接手核对（2026-12-12，Asia/Shanghai）
+
+- 本地 `main` 与 GitHub `main` 均为 `f6ba39e`。黄金页和工作流拆分已合入，最近一次 [Pages CD](https://github.com/duanmorningsir/research/actions/runs/48980183550) 成功，[站点](https://duanmorningsir.github.io/research/) 返回 HTTP 200。定时采集与自动发布仍待实际调度证据。
+- Supabase 黄金报价隔离试点保存在 [PR #4](https://github.com/duanmorningsir/research/pull/4)（`origin/feat/supabase-isolated-pilot`，`03ba58a`），尚未合并。[Research CI](https://github.com/duanmorningsir/research/actions/runs/48982908129) 通过。PR 记录了隔离 PostgreSQL 的迁移、幂等、版本保留和恢复演练，托管 Supabase 尚待验收。
+- PR #4 针对[两条权限审查意见](https://github.com/duanmorningsir/research/pull/4#pullrequestreview-6313244811)新增迁移和真实连接回归。Actions 使用专用非 owner 登录角色，`INSERT` 限于报价字段，入库时间由数据库生成。既有 `service_role` 表权限随迁移撤回。
+- GitHub 环境 `supabase-pilot` 已有旧 `SUPABASE_PILOT_DB_URL` 和 `SUPABASE_PILOT_PROJECT_REF`，仅核对了配置名称。托管验收前在专用测试项目应用版本化迁移、设置写入角色密码，并配置新的 `SUPABASE_PILOT_WRITER_DB_URL` 与 `main` 部署分支限制。修复经审查合入后，依次执行 `initial`、`replay`，保留运行链接和跨运行回读证据。[操作步骤](../supabase/README.md)
+- 本地默认 Python 3.10 执行 `python -B -m unittest discover -s tests -v` 得到 11 通过、1 失败，黄金样本的 `Z` 时间戳无法被该版本的 `datetime.fromisoformat` 解析。Python 3.12 复跑受当前 Windows 沙箱临时目录权限阻塞。
+
+## 8. 每次交接必须记录
 
 记录日期/时区、分支、commit/PR、测试命令和结果、Actions/线上证据、未完成事项、阻塞原因、下一项优先任务及需用户确认的决策。不要只写“开发完成”，必须说明验收范围和证据。

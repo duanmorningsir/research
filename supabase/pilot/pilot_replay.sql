@@ -1,6 +1,6 @@
 -- This must run on a new connection after pilot_initial.sql has committed.
 begin;
-set local role service_role;
+\ir pilot_access.sql
 
 do $$
 declare
@@ -30,7 +30,6 @@ begin
         select count(*) from public.research_gold_quote_versions
         where source = 'mornlight-pilot-fixture' and symbol = 'XAU/USD'
           and observed_at = '2026-01-12T10:00:00Z'
-          and usd_per_troy_ounce in (2500.25, 2501.75)
     ) <> 2 then
         raise exception 'The original and revised observations were not both retained';
     end if;

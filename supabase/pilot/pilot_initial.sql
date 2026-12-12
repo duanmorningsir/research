@@ -1,6 +1,6 @@
 -- Synthetic data only. The first pilot run commits one immutable observation.
 begin;
-set local role service_role;
+\ir pilot_access.sql
 
 insert into public.research_gold_quote_versions (source, symbol, observed_at, usd_per_troy_ounce)
 values ('mornlight-pilot-fixture', 'XAU/USD', '2026-01-12T10:00:00Z', 2500.25)
