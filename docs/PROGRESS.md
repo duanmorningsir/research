@@ -1,6 +1,6 @@
 # 项目进度与交接记录（PROGRESS）
 
-最后更新：2026-12-12（Asia/Shanghai）  
+最后更新：2026-12-13（Asia/Shanghai）
 默认分支：main  
 当前工作分支：codex/supabase-pilot-permissions（接续 PR #4）
 
@@ -97,4 +97,9 @@
 ## 9. 黄金报价接入 Supabase
 
 - 现有公开采集流程写入并回读 Gold API 的 XAU/USD 参考价，再发布 Pages 快照。黄金卡片显示来源更新时间和 Supabase 首次入库时间。
-- 接入范围限于现有单点公开报价。采集、数据库写入或回读校验失败时保留上次成功快照。托管写入、重跑和页面回读以 Actions 与线上证据验收。
+- 接入范围限于现有单点公开报价。[真实采集](https://github.com/duanmorningsir/research/actions/runs/48994287382)和[公开发布](https://github.com/duanmorningsir/research/actions/runs/48994314468)通过。采集、数据库写入或回读校验失败时保留上次成功快照。
+
+## 10. 投研工作台前端改造
+
+- 首屏展示现有公开数据中的黄金报价与 ECB 汇率走势。下方按类别浏览资讯，并可展开各来源的状态和采集证据。[页面规范](UI_SPEC.md)
+- 汇率图复用 uPlot，导航和操作图标复用 Lucide Vue。黄金卡片使用生成的装饰性金条图片。现有数据采集、Supabase 入库与 Pages 快照接口沿用。

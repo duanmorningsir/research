@@ -1,167 +1,270 @@
 <script setup>
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import {
+  Activity, ArrowUpRight, ChartNoAxesCombined, CircleAlert, Coins, Database,
+  Globe2, LayoutDashboard, Newspaper, RefreshCw, Sunrise,
+} from '@lucide/vue'
 import RateChart from './RateChart.vue'
 import GoldStudy from './GoldStudy.vue'
+import { sourceState, timestamp } from './format.js'
 import snapshotUrl from '../data/snapshot.json?url&no-inline'
 
+const navigation = [
+  { id: 'top', label: '市场总览', icon: LayoutDashboard },
+  { id: 'rates', label: '参考汇率', icon: ChartNoAxesCombined },
+  { id: 'gold', label: '黄金观察', icon: Coins },
+  { id: 'news', label: '信息中心', icon: Newspaper },
+  { id: 'sources', label: '数据来源', icon: Database },
+]
+const names = { ecb: '欧洲中央银行', 'federal-reserve': '美联储', 'gold-quote': 'Gold API', 'gold-news': '世界银行' }
+const licensesUrl = `${import.meta.env.BASE_URL}licenses.txt`
+const filters = [
+  { key: 'all', label: '全部' },
+  { key: 'fed', label: '央行' },
+  { key: 'gold', label: '黄金' },
+  { key: 'creators', label: '博主' },
+]
 const snapshot = ref(null)
 const loadFailed = ref(false)
+const active = ref('top')
 const range = ref('all')
-const fx = computed(() => snapshot.value?.sources.ecb)
-const rss = computed(() => snapshot.value?.sources['federal-reserve'])
-const goldQuote = computed(() => snapshot.value?.sources['gold-quote'])
-const goldNews = computed(() => snapshot.value?.sources['gold-news'])
-const referenceSources = computed(() => ({ ecb: fx.value, 'federal-reserve': rss.value }))
+const newsFilter = ref('all')
+const expandedNews = ref(false)
+
+const sources = computed(() => snapshot.value?.sources ?? {})
+const fx = computed(() => sources.value.ecb)
+const goldQuote = computed(() => sources.value['gold-quote'])
+const goldNews = computed(() => sources.value['gold-news'])
+const sample = computed(() => snapshot.value?.batch.mode === 'sample')
 const rateRecords = computed(() => fx.value?.records ?? [])
 const chartRecords = computed(() => range.value === 'all' ? rateRecords.value : rateRecords.value.slice(0, 30))
-const latest = computed(() => rateRecords.value[0])
-const sourceNames = { ecb: '欧洲中央银行', 'federal-reserve': '美联储' }
-const timestampFormat = new Intl.DateTimeFormat('zh-CN', {
-  timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit',
-  hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+const latestRate = computed(() => rateRecords.value[0])
+const rateChange = computed(() => {
+  const [latest, previous] = rateRecords.value
+  if (!previous) return null
+  return (Number(latest.usd_per_eur) / Number(previous.usd_per_eur) - 1) * 100
 })
+const summary = computed(() => {
+  if (loadFailed.value) return '加载失败'
+  if (!snapshot.value) return '加载中'
+  if (sample.value) return '测试样本'
+  return Object.values(sources.value).some(source => source.attempt.error) ? '部分来源更新失败' : '公开数据快照'
+})
+const news = computed(() => [
+  ...(sources.value['federal-reserve']?.records ?? []).map(record => ({
+    key: `fed-${record.version_id}`, group: 'fed', publisher: '美联储', title: '美联储新闻稿',
+    published: record.published_utc, url: record.source_url,
+  })),
+  ...(goldNews.value?.records ?? []).map(record => ({
+    key: `gold-${record.version_id}`, group: 'gold', publisher: '世界银行', title: record.title,
+    published: record.published_date, url: record.source_url,
+  })),
+].sort((a, b) => b.published.localeCompare(a.published)))
+const filteredNews = computed(() => newsFilter.value === 'all'
+  ? news.value : news.value.filter(record => record.group === newsFilter.value))
+const visibleNews = computed(() => expandedNews.value ? filteredNews.value : filteredNews.value.slice(0, 4))
 
-function timestamp(value) {
-  return `${timestampFormat.format(new Date(value))} UTC`
+function selectNews(key) {
+  newsFilter.value = key
+  expandedNews.value = false
 }
 
-function status(source) {
-  if (!source.evidence) return '暂无可用数据'
-  if (source.attempt.error) return '采集失败 · 上次成功数据'
-  return '采集成功'
+function setActive() {
+  const id = location.hash.slice(1)
+  active.value = id.startsWith('source-') ? 'sources' : id || 'top'
+  const target = document.getElementById(id)
+  if (target instanceof HTMLDetailsElement) target.open = true
 }
 
-onMounted(async () => {
+async function loadSnapshot() {
+  loadFailed.value = false
   try {
     const response = await fetch(snapshotUrl)
     if (!response.ok) throw new Error('Snapshot request failed')
     snapshot.value = await response.json()
     if (location.hash) {
       await nextTick()
+      setActive()
       document.getElementById(location.hash.slice(1))?.scrollIntoView()
     }
   } catch {
     loadFailed.value = true
   }
+}
+
+onMounted(() => {
+  setActive()
+  window.addEventListener('hashchange', setActive)
+  loadSnapshot()
 })
+onUnmounted(() => window.removeEventListener('hashchange', setActive))
 </script>
 
 <template>
-  <header class="topbar">
-    <div class="wrap topbar-content">
-      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>MornLight Research</a>
-      <nav aria-label="工作台">
-        <a v-if="goldQuote && goldNews" href="#gold">黄金</a>
-        <a href="#rates">参考汇率</a>
-        <a href="#news">央行资讯</a>
-        <a href="#sources">数据来源</a>
+  <a href="#main-content" class="skip-link">跳至正文</a>
+  <div class="workspace" id="top">
+    <aside class="sidebar">
+      <a href="#top" class="brand">
+        <span class="brand-icon"><Sunrise :size="23" :stroke-width="1.8" aria-hidden="true" /></span>
+        <span>MornLight <small>Research</small></span>
+      </a>
+      <nav aria-label="工作台导航">
+        <a v-for="item in navigation" :key="item.id" :href="`#${item.id}`"
+           :class="{ selected: active === item.id }" :aria-current="active === item.id ? 'location' : undefined">
+          <component :is="item.icon" :size="18" aria-hidden="true" />
+          <span>{{ item.label }}</span>
+        </a>
       </nav>
-    </div>
-  </header>
+      <a class="sidebar-link" href="https://github.com/duanmorningsir/research">
+        项目仓库 <ArrowUpRight :size="15" aria-hidden="true" />
+      </a>
+    </aside>
 
-  <main id="top" class="wrap">
-    <div class="intro">
-      <h1>投研工作台</h1>
-      <p v-if="snapshot">最近批次 <b>#{{ snapshot.batch.id }}</b><span aria-hidden="true"> · </span>{{ timestamp(snapshot.batch.ingested_at_utc) }}</p>
-    </div>
-    <p v-if="loadFailed" class="notice" role="alert">数据快照加载失败。请刷新页面重试。</p>
-    <p v-else-if="!snapshot" role="status">正在加载数据快照…</p>
-    <template v-else>
-      <p v-if="snapshot.batch.mode === 'sample'" class="notice" role="status">当前展示固定测试样本。</p>
-
-      <GoldStudy v-if="goldQuote && goldNews" :quote="goldQuote" :news="goldNews" :sample="snapshot.batch.mode === 'sample'" />
-
-      <div class="overview">
-        <section id="rates" class="card rates" aria-labelledby="rates-title">
-          <div class="section-head">
-            <div>
-              <h2 id="rates-title">参考汇率</h2>
-              <p class="subtle">EUR / USD · 每欧元兑美元 · ECB 日频</p>
-            </div>
-            <div v-if="rateRecords.length > 30" class="segmented" role="group" aria-label="走势图范围">
-              <button type="button" :aria-pressed="range === '30'" @click="range = '30'">近 30 条</button>
-              <button type="button" :aria-pressed="range === 'all'" @click="range = 'all'">全部</button>
-            </div>
-          </div>
-          <template v-if="latest">
-            <div class="rate-value">{{ latest.usd_per_eur }} <span>USD</span></div>
-            <p class="subtle">公布日期 {{ latest.observation_date }} · {{ latest.calendar_timezone }}</p>
-            <RateChart :records="chartRecords" />
-            <div class="date-range subtle">
-              <span>{{ chartRecords.at(-1).observation_date }}</span>
-              <span>{{ chartRecords[0].observation_date }}</span>
-            </div>
-            <details>
-              <summary>查看 {{ rateRecords.length }} 条日频记录</summary>
-              <div class="table-wrap">
-                <table>
-                  <thead><tr><th scope="col">公布日期</th><th scope="col">每欧元兑美元</th><th scope="col">首次入库批次</th></tr></thead>
-                  <tbody>
-                    <tr v-for="record in rateRecords" :key="record.version_id">
-                      <td>{{ record.observation_date }}</td><td>{{ record.usd_per_eur }}</td><td>#{{ record.first_batch_id }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </details>
-          </template>
-          <p v-else>暂无有效汇率记录。</p>
-          <a class="text-link" href="#source-ecb">查看 ECB 采集证据 <span aria-hidden="true">↗</span></a>
-        </section>
-
-        <section id="sources" class="card sources" aria-labelledby="sources-title">
-          <h2 id="sources-title">数据来源</h2>
-          <article v-for="(source, key) in referenceSources" :id="`source-${key}`" :key="key">
-            <a class="source-name" :href="source.attempt.url">{{ sourceNames[key] }} <span aria-hidden="true">↗</span></a>
-            <p class="source-status" :class="{ warning: source.attempt.error }">{{ status(source) }}</p>
-            <dl>
-              <dt>最近采集</dt>
-              <dd>{{ timestamp(source.attempt.collected_at_utc) }}</dd>
-              <template v-if="source.attempt.error">
-                <dt>采集异常</dt><dd>{{ source.attempt.error }}<template v-if="source.attempt.http_status"> · HTTP {{ source.attempt.http_status }}</template></dd>
-              </template>
-              <template v-if="source.evidence">
-                <dt>数据批次</dt><dd>#{{ source.evidence.batch_id }} · {{ source.evidence.records_seen }} 条</dd>
-                <template v-if="source.attempt.error">
-                  <dt>上次成功</dt><dd>{{ timestamp(source.evidence.collected_at_utc) }}</dd>
-                </template>
-              </template>
-            </dl>
-            <details v-if="source.evidence">
-              <summary>采集证据</summary>
-              <dl>
-                <dt>适配器</dt><dd>{{ source.evidence.adapter_version }}</dd>
-                <dt>输入 SHA-256</dt><dd class="hash">{{ source.evidence.body_sha256 }}</dd>
-              </dl>
-            </details>
-          </article>
-          <a v-if="snapshot.workflow_url" class="text-link" :href="snapshot.workflow_url">查看构建运行 <span aria-hidden="true">↗</span></a>
-        </section>
-      </div>
-
-      <section id="news" class="card news" aria-labelledby="news-title">
-        <div class="section-head">
-          <div>
-            <h2 id="news-title">央行资讯</h2>
-            <p class="subtle">美联储新闻稿 · {{ rss.records.length }} 条</p>
-          </div>
-          <a class="text-link" href="#source-federal-reserve">查看 RSS 采集证据 <span aria-hidden="true">↗</span></a>
+    <main id="main-content" class="main-content">
+      <header class="page-header">
+        <div>
+          <div class="section-label"><Globe2 :size="15" aria-hidden="true" /> 投研工作台</div>
+          <h1>市场总览</h1>
         </div>
-        <ul v-if="rss.records.length" class="releases">
-          <li v-for="record in rss.records" :key="record.version_id">
-            <div>
-              <time :datetime="record.published_utc">{{ timestamp(record.published_utc) }}</time>
-              <span class="subtle">首次入库 #{{ record.first_batch_id }}</span>
+        <div class="snapshot-status">
+          <span class="pill" :class="{ warning: loadFailed || sample || summary.includes('失败') }">
+            <span class="status-dot"></span>{{ summary }}
+          </span>
+          <time v-if="snapshot" :datetime="snapshot.batch.ingested_at_utc">
+            <span>{{ timestamp(snapshot.batch.ingested_at_utc) }}</span>
+            <span>北京时间 · 批次 #{{ snapshot.batch.id }}</span>
+          </time>
+        </div>
+      </header>
+
+      <div v-if="loadFailed" class="panel empty-panel" role="alert">
+        <CircleAlert :size="22" aria-hidden="true" />
+        <p>数据快照加载失败。</p>
+        <button type="button" class="outline-button" @click="loadSnapshot"><RefreshCw :size="15" aria-hidden="true" /> 重试</button>
+      </div>
+      <p v-else-if="!snapshot" class="panel empty-panel" role="status">正在加载数据快照…</p>
+
+      <template v-else>
+        <div class="market-grid">
+          <section v-if="fx" id="rates" class="panel rates-panel" aria-labelledby="rates-title">
+            <header class="panel-head">
+              <div class="panel-identity">
+                <span class="tile-icon green"><Activity :size="19" aria-hidden="true" /></span>
+                <div>
+                  <h2 id="rates-title">EUR/USD 参考汇率</h2>
+                  <p>欧洲中央银行 · 日频参考价</p>
+                </div>
+              </div>
+              <div v-if="rateRecords.length > 30" class="segmented" role="group" aria-label="走势图范围">
+                <button type="button" :aria-pressed="range === '30'" @click="range = '30'">近 30 条</button>
+                <button type="button" :aria-pressed="range === 'all'" @click="range = 'all'">全部</button>
+              </div>
+            </header>
+            <template v-if="latestRate">
+              <div class="market-value-line">
+                <p class="market-value">{{ latestRate.usd_per_eur }} <small>USD / EUR</small></p>
+                <span v-if="rateChange !== null" class="market-change" :class="{ down: rateChange < 0 }">
+                  {{ rateChange > 0 ? '+' : '' }}{{ rateChange.toFixed(2) }}% <span>较上个公布日</span>
+                </span>
+              </div>
+              <p class="data-meta">公布日期 {{ latestRate.observation_date }}<span v-if="fx.attempt.error" class="inline-warning"> · 上次成功数据</span></p>
+              <RateChart v-if="chartRecords.length > 1" :records="chartRecords" />
+              <p v-else class="chart-empty">当前只有一条汇率记录。</p>
+              <details class="rate-details">
+                <summary>查看 {{ rateRecords.length }} 条日频记录</summary>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th scope="col">公布日期</th><th scope="col">每欧元兑美元</th><th scope="col">首次入库批次</th></tr></thead>
+                    <tbody>
+                      <tr v-for="record in rateRecords" :key="record.version_id">
+                        <td>{{ record.observation_date }}</td><td>{{ record.usd_per_eur }}</td><td>#{{ record.first_batch_id }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            </template>
+            <p v-else class="chart-empty">暂无有效汇率记录。</p>
+          </section>
+
+          <GoldStudy v-if="goldQuote" :quote="goldQuote" :sample="sample" />
+        </div>
+
+        <div class="detail-grid">
+          <section id="news" class="panel news-panel" aria-labelledby="news-title">
+            <header class="panel-head">
+              <div class="panel-identity">
+                <span class="tile-icon green"><Newspaper :size="19" aria-hidden="true" /></span>
+                <div>
+                  <h2 id="news-title">信息中心</h2>
+                  <p>按来源发布时间排序</p>
+                </div>
+              </div>
+              <div class="segmented" role="group" aria-label="资讯筛选">
+                <button v-for="filter in filters" :key="filter.key" type="button"
+                        :aria-pressed="newsFilter === filter.key" @click="selectNews(filter.key)">{{ filter.label }}</button>
+              </div>
+            </header>
+            <ul v-if="visibleNews.length" class="news-list">
+              <li v-for="item in visibleNews" :key="item.key">
+                <div>
+                  <div class="news-meta">
+                    <span>{{ item.publisher }}</span>
+                    <time :datetime="item.published">{{ item.group === 'fed' ? timestamp(item.published) : item.published }}<span v-if="item.group === 'fed'"> 北京时间</span></time>
+                  </div>
+                  <h3 :lang="item.group === 'gold' ? 'en' : undefined">{{ item.title }}</h3>
+                </div>
+                <a v-if="!sample" class="article-link" :href="item.url"
+                   :aria-label="`查看${item.publisher}原文`">原文 <ArrowUpRight :size="15" aria-hidden="true" /></a>
+              </li>
+            </ul>
+            <div v-else-if="newsFilter === 'creators'" class="empty-text creator-empty">
+              <p>动态采集受限，暂无可核验的黄金观点。</p>
+              <a href="https://space.bilibili.com/3493095180077757/dynamic" class="text-link">查看博主动态 <ArrowUpRight :size="14" aria-hidden="true" /></a>
             </div>
-            <a v-if="snapshot.batch.mode === 'live'" :href="record.source_url">原文 <span aria-hidden="true">↗</span></a>
-            <span v-else class="subtle">样本条目</span>
-          </li>
-        </ul>
-        <p v-else>暂无有效资讯记录。</p>
-      </section>
-      <footer>
-        ECB 参考汇率按公布日历归档。新闻发布时间统一显示为 UTC。
-      </footer>
-    </template>
-  </main>
+            <p v-else class="empty-text">暂无该分类资讯。</p>
+            <button v-if="filteredNews.length > 4" class="outline-button more-news" type="button"
+                    @click="expandedNews = !expandedNews">{{ expandedNews ? '收起资讯' : `查看全部 ${filteredNews.length} 条` }}</button>
+          </section>
+
+          <section id="sources" class="panel sources-panel" aria-labelledby="sources-title">
+            <header class="panel-head">
+              <div class="panel-identity">
+                <span class="tile-icon amber"><Database :size="19" aria-hidden="true" /></span>
+                <div>
+                  <h2 id="sources-title">数据来源</h2>
+                  <p>采集状态与批次证据</p>
+                </div>
+              </div>
+            </header>
+            <details v-for="(source, key) in sources" :id="`source-${key}`" :key="key" class="source-row">
+              <summary>
+                <span class="source-label">{{ names[key] ?? key }}</span>
+                <span class="source-state" :class="{ warning: source.attempt.error }">{{ sourceState(source, sample) }}</span>
+              </summary>
+              <dl>
+                <dt>本次采集</dt><dd>{{ timestamp(source.attempt.collected_at_utc) }} 北京时间</dd>
+                <template v-if="source.attempt.error">
+                  <dt>异常</dt><dd>{{ source.attempt.error }}<template v-if="source.attempt.http_status"> · HTTP {{ source.attempt.http_status }}</template></dd>
+                </template>
+                <template v-if="source.evidence">
+                  <dt>成功批次</dt><dd>#{{ source.evidence.batch_id }} · {{ source.evidence.records_seen }} 条</dd>
+                  <dt v-if="source.attempt.error">上次成功</dt><dd v-if="source.attempt.error">{{ timestamp(source.evidence.collected_at_utc) }}</dd>
+                  <dt>适配器</dt><dd>{{ source.evidence.adapter_version }}</dd>
+                  <dt>输入 SHA-256</dt><dd class="hash">{{ source.evidence.body_sha256 }}</dd>
+                </template>
+              </dl>
+              <a class="text-link" :href="source.attempt.url">查看来源 <ArrowUpRight :size="14" aria-hidden="true" /></a>
+            </details>
+            <a v-if="snapshot.workflow_url" class="text-link source-run" :href="snapshot.workflow_url">查看本批次运行 <ArrowUpRight :size="14" aria-hidden="true" /></a>
+          </section>
+        </div>
+
+        <footer class="page-footer">
+          <span>参考汇率按 ECB 公布日历归档。带时间的记录以北京时间显示。</span>
+          <a :href="licensesUrl" class="text-link">开源许可</a>
+        </footer>
+      </template>
+    </main>
+  </div>
 </template>
