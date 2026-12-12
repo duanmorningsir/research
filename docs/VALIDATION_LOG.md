@@ -113,6 +113,7 @@
 - 本地连接解析检查通过 8 个用例，覆盖 direct、session pooler、强制 `verify-full`、拒绝管理员、错误项目、事务池端口和外部域名。两份工作流 YAML 解析通过，`git diff --check` 通过。
 - `Research CI` 新增临时 PostgreSQL 回归，执行两条迁移、拒绝 owner 登录、使用独立写入连接执行 `initial`、`replay` 和再次 `replay`。本机 Docker 引擎不可用，数据库回归由 PR Actions 提供证据。托管测试项目的迁移、两次手动运行、配额和恢复仍待验收。
 - [首轮 Research CI](https://github.com/duanmorningsir/research/actions/runs/48988902364) 的构建通过，PostgreSQL 迁移与 owner 拒绝已执行。runner 缺少 `rg`，作业在核对预期错误时提前退出，改用系统 `grep` 后继续验证。
+- [第二轮 Research CI](https://github.com/duanmorningsir/research/actions/runs/48989101601) 的构建通过，容器健康检查未通过。恢复首轮可用的 `pg_isready` 配置后重跑数据库回归。
 
 ## 11. 新增验收记录模板
 
