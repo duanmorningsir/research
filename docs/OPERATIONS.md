@@ -41,6 +41,10 @@ npm --prefix web run build
 
 尚未启用定时生产采集。增加 schedule 前必须核对源站更新和频率限制、Actions 配额、任务延迟/并发/超时、失败告警、持久化和暂停策略，并由用户确认。
 
+手动运行 `research-web.yml` 的 `source_probe=true` 会分别检查 AKShare 日线和临时匿名 RSSHub。每个作业单独记录结果。该模式只做数据源验证。
+
+指定 UP 主路由为 `/bilibili/user/dynamic/3493095180077757`。如获准采用登录态，把 `BILIBILI_COOKIE_<登录账号UID>` 写入自托管 RSSHub 的服务端 Secret 或私有部署平台的 Secret 环境变量。路径使用订阅目标的 UID，变量后缀使用提供登录态的账号 UID。仓库、公开 Actions、URL、日志和 Pages 都不放 Cookie。
+
 ## 4. Pages 发布
 
 - Pages 使用 GitHub Actions 部署。

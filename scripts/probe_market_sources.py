@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
 from urllib.error import HTTPError, URLError
@@ -13,6 +14,13 @@ from daily_market import INSTRUMENTS, daily_bars
 
 
 BILIBILI_UID = "3493095180077757"
+RSS_DIAGNOSTICS = {
+    "upstream_verification": r"源站风控|验证码|CaptchaError|(?<!\d)-352\b",
+    "upstream_login_required": r"未登录|需要登录|请先登录|(?<!\d)-101\b",
+    "upstream_tls": r"ERR_CERT_AUTHORITY_INVALID|SELF_SIGNED_CERT_IN_CHAIN|UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+    "upstream_network": r"ECONNRESET|ETIMEDOUT|EAI_AGAIN|ENETUNREACH|ERR_CONNECTION_RESET",
+    "browser_launch": r"browserType\.launch|Executable doesn't exist",
+}
 
 
 def check_market(kind, start, end):
@@ -47,9 +55,13 @@ def check_rss(base):
             with error:
                 body = error.read(8192)
             message = body.decode("utf-8", errors="replace")
-            result["error"] = "upstream_verification" if any(
-                marker in message for marker in ("源站风控", "验证码", "CaptchaError", "-352")
-            ) else "http_error"
+            result["error"] = next(
+                (name for name, pattern in RSS_DIAGNOSTICS.items() if re.search(pattern, message, re.I)),
+                "http_error",
+            )
+            upstream_status = re.search(r"Response code (403|412|429|500|502|503)\b", message)
+            if upstream_status:
+                result["upstream_http_status"] = int(upstream_status[1])
             return result
         if len(body) > 1024 * 1024:
             raise ValueError("RSS response too large")
