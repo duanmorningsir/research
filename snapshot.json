@@ -2,21 +2,21 @@
   "batch": {
     "id": 1,
     "mode": "live",
-    "ingested_at_utc": "2026-12-12T13:06:18.984171+00:00"
+    "ingested_at_utc": "2026-12-12T15:55:05.441843+00:00"
   },
   "sources": {
     "ecb": {
       "attempt": {
         "batch_id": 1,
         "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml",
-        "collected_at_utc": "2026-12-12T13:06:18.215485+00:00",
+        "collected_at_utc": "2026-12-12T15:55:04.837999+00:00",
         "http_status": 200,
         "error": null,
         "last_success_batch_id": 1
       },
       "evidence": {
         "batch_id": 1,
-        "collected_at_utc": "2026-12-12T13:06:18.215485+00:00",
+        "collected_at_utc": "2026-12-12T15:55:04.837999+00:00",
         "body_sha256": "21b5d6569e144c20e1e0c5d82bab525d03ba5993e253c2e204449aca967d6ff1",
         "adapter_version": "1",
         "records_seen": 65
@@ -483,14 +483,14 @@
       "attempt": {
         "batch_id": 1,
         "url": "https://www.federalreserve.gov/feeds/press_all.xml",
-        "collected_at_utc": "2026-12-12T13:06:18.251418+00:00",
+        "collected_at_utc": "2026-12-12T15:55:04.956964+00:00",
         "http_status": 200,
         "error": null,
         "last_success_batch_id": 1
       },
       "evidence": {
         "batch_id": 1,
-        "collected_at_utc": "2026-12-12T13:06:18.251418+00:00",
+        "collected_at_utc": "2026-12-12T15:55:04.956964+00:00",
         "body_sha256": "542076575293f16977f10e32de2ee14679b312c20cf47f5faa8eb8d9405056da",
         "adapter_version": "1",
         "records_seen": 20
@@ -642,24 +642,25 @@
       "attempt": {
         "batch_id": 1,
         "url": "https://api.gold-api.com/price/XAU",
-        "collected_at_utc": "2026-12-12T13:06:18.631185+00:00",
+        "collected_at_utc": "2026-12-12T15:55:05.252489+00:00",
         "http_status": 200,
         "error": null,
         "last_success_batch_id": 1
       },
       "evidence": {
         "batch_id": 1,
-        "collected_at_utc": "2026-12-12T13:06:18.631185+00:00",
-        "body_sha256": "0b9a987c2ef8fa83acd43cafbad41716fb1987bb5c6b97d76a6ec5e2fe9653bc",
+        "collected_at_utc": "2026-12-12T15:55:05.252489+00:00",
+        "body_sha256": "f43337cb5f65254ef5dbefc467f6cee5b2ca915ff6c2235ec83fb83217d540eb",
         "adapter_version": "1",
         "records_seen": 1
       },
       "records": [
         {
-          "updated_utc": "2026-12-12T13:05:56+00:00",
+          "updated_utc": "2026-12-12T15:54:56+00:00",
           "usd_per_ounce": "3731.419922",
           "version_id": 86,
-          "first_batch_id": 1
+          "first_batch_id": 1,
+          "first_ingested_at_utc": "2026-12-12T15:55:06.180929+00:00"
         }
       ]
     },
@@ -667,14 +668,14 @@
       "attempt": {
         "batch_id": 1,
         "url": "https://blogs.worldbank.org/en/opendata/commodity-prices-fell-across-the-board-in-november-pink-sheet",
-        "collected_at_utc": "2026-12-12T13:06:18.971396+00:00",
+        "collected_at_utc": "2026-12-12T15:55:05.416102+00:00",
         "http_status": 200,
         "error": null,
         "last_success_batch_id": 1
       },
       "evidence": {
         "batch_id": 1,
-        "collected_at_utc": "2026-12-12T13:06:18.971396+00:00",
+        "collected_at_utc": "2026-12-12T15:55:05.416102+00:00",
         "body_sha256": "fb1ec4cc8bd5b076de262faacbe4faeb15b7f6802881760d1e03b2d496d79238",
         "adapter_version": "1",
         "records_seen": 1
@@ -690,5 +691,5 @@
       ]
     }
   },
-  "workflow_url": "https://github.com/duanmorningsir/research/actions/runs/48977763662"
+  "workflow_url": "https://github.com/duanmorningsir/research/actions/runs/48994287382"
 }
