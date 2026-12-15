@@ -2,479 +2,472 @@
   "batch": {
     "id": 1,
     "mode": "live",
-    "ingested_at_utc": "2026-12-14T10:51:21.481112+00:00"
+    "ingested_at_utc": "2026-12-15T16:52:20.394303+00:00"
   },
   "sources": {
     "ecb": {
       "attempt": {
         "batch_id": 1,
         "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml",
-        "collected_at_utc": "2026-12-14T10:51:21.150344+00:00",
+        "collected_at_utc": "2026-12-15T16:52:19.259139+00:00",
         "http_status": 200,
         "error": null,
         "last_success_batch_id": 1
       },
       "evidence": {
         "batch_id": 1,
-        "collected_at_utc": "2026-12-14T10:51:21.150344+00:00",
-        "body_sha256": "21b5d6569e144c20e1e0c5d82bab525d03ba5993e253c2e204449aca967d6ff1",
+        "collected_at_utc": "2026-12-15T16:52:19.259139+00:00",
+        "body_sha256": "834aa94d4f4446ebfed01429fe72cba443ed8341ad99e504faf19727a29076b8",
         "adapter_version": "1",
-        "records_seen": 65
+        "records_seen": 64
       },
       "records": [
+        {
+          "observation_date": "2026-12-15",
+          "usd_per_eur": "1.0733",
+          "calendar_timezone": "Europe/Frankfurt",
+          "version_id": 1,
+          "first_batch_id": 1
+        },
+        {
+          "observation_date": "2026-12-14",
+          "usd_per_eur": "1.0754",
+          "calendar_timezone": "Europe/Frankfurt",
+          "version_id": 2,
+          "first_batch_id": 1
+        },
         {
           "observation_date": "2026-12-11",
           "usd_per_eur": "1.082",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 1,
+          "version_id": 3,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-12-10",
           "usd_per_eur": "1.0855",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 2,
+          "version_id": 4,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-12-09",
           "usd_per_eur": "1.088",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 3,
+          "version_id": 5,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-12-08",
           "usd_per_eur": "1.0846",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 4,
+          "version_id": 6,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-12-07",
           "usd_per_eur": "1.0865",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 5,
+          "version_id": 7,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-12-04",
           "usd_per_eur": "1.0801",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 6,
+          "version_id": 8,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-12-03",
           "usd_per_eur": "1.0827",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 7,
+          "version_id": 9,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-12-02",
           "usd_per_eur": "1.0856",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 8,
+          "version_id": 10,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-12-01",
           "usd_per_eur": "1.0907",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 9,
+          "version_id": 11,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-30",
           "usd_per_eur": "1.0894",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 10,
+          "version_id": 12,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-27",
           "usd_per_eur": "1.0957",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 11,
+          "version_id": 13,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-26",
           "usd_per_eur": "1.0975",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 12,
+          "version_id": 14,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-25",
           "usd_per_eur": "1.0935",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 13,
+          "version_id": 15,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-24",
           "usd_per_eur": "1.0963",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 14,
+          "version_id": 16,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-23",
           "usd_per_eur": "1.0939",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 15,
+          "version_id": 17,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-20",
           "usd_per_eur": "1.099",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 16,
+          "version_id": 18,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-19",
           "usd_per_eur": "1.0992",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 17,
+          "version_id": 19,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-18",
           "usd_per_eur": "1.0968",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 18,
+          "version_id": 20,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-17",
           "usd_per_eur": "1.0989",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 19,
+          "version_id": 21,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-16",
           "usd_per_eur": "1.1014",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 20,
+          "version_id": 22,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-13",
           "usd_per_eur": "1.1052",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 21,
+          "version_id": 23,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-12",
           "usd_per_eur": "1.1081",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 22,
+          "version_id": 24,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-11",
           "usd_per_eur": "1.1127",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 23,
+          "version_id": 25,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-10",
           "usd_per_eur": "1.1214",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 24,
+          "version_id": 26,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-09",
           "usd_per_eur": "1.1193",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 25,
+          "version_id": 27,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-06",
           "usd_per_eur": "1.1165",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 26,
+          "version_id": 28,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-05",
           "usd_per_eur": "1.1224",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 27,
+          "version_id": 29,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-04",
           "usd_per_eur": "1.1267",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 28,
+          "version_id": 30,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-03",
           "usd_per_eur": "1.1179",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 29,
+          "version_id": 31,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-11-02",
           "usd_per_eur": "1.1216",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 30,
+          "version_id": 32,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-30",
           "usd_per_eur": "1.1172",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 31,
+          "version_id": 33,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-29",
           "usd_per_eur": "1.113",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 32,
+          "version_id": 34,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-28",
           "usd_per_eur": "1.1133",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 33,
+          "version_id": 35,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-27",
           "usd_per_eur": "1.115",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 34,
+          "version_id": 36,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-26",
           "usd_per_eur": "1.1188",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 35,
+          "version_id": 37,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-23",
           "usd_per_eur": "1.1193",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 36,
+          "version_id": 38,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-22",
           "usd_per_eur": "1.1205",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 37,
+          "version_id": 39,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-21",
           "usd_per_eur": "1.1234",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 38,
+          "version_id": 40,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-20",
           "usd_per_eur": "1.1215",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 39,
+          "version_id": 41,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-19",
           "usd_per_eur": "1.1225",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 40,
+          "version_id": 42,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-16",
           "usd_per_eur": "1.1253",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 41,
+          "version_id": 43,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-15",
           "usd_per_eur": "1.1208",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 42,
+          "version_id": 44,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-14",
           "usd_per_eur": "1.1195",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 43,
+          "version_id": 45,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-13",
           "usd_per_eur": "1.1188",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 44,
+          "version_id": 46,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-12",
           "usd_per_eur": "1.1181",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 45,
+          "version_id": 47,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-09",
           "usd_per_eur": "1.1206",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 46,
+          "version_id": 48,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-08",
           "usd_per_eur": "1.1186",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 47,
+          "version_id": 49,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-07",
           "usd_per_eur": "1.1177",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 48,
+          "version_id": 50,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-06",
           "usd_per_eur": "1.1269",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 49,
+          "version_id": 51,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-05",
           "usd_per_eur": "1.1204",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 50,
+          "version_id": 52,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-02",
           "usd_per_eur": "1.1225",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 51,
+          "version_id": 53,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-10-01",
           "usd_per_eur": "1.1298",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 52,
+          "version_id": 54,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-09-30",
           "usd_per_eur": "1.1355",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 53,
+          "version_id": 55,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-09-29",
           "usd_per_eur": "1.1355",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 54,
+          "version_id": 56,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-09-28",
           "usd_per_eur": "1.1378",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 55,
+          "version_id": 57,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-09-25",
           "usd_per_eur": "1.1403",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 56,
+          "version_id": 58,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-09-24",
           "usd_per_eur": "1.1367",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 57,
+          "version_id": 59,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-09-23",
           "usd_per_eur": "1.1411",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 58,
+          "version_id": 60,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-09-22",
           "usd_per_eur": "1.1463",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 59,
+          "version_id": 61,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-09-21",
           "usd_per_eur": "1.149",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 60,
+          "version_id": 62,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-09-18",
           "usd_per_eur": "1.146",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 61,
+          "version_id": 63,
           "first_batch_id": 1
         },
         {
           "observation_date": "2026-09-17",
           "usd_per_eur": "1.1481",
           "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 62,
-          "first_batch_id": 1
-        },
-        {
-          "observation_date": "2026-09-16",
-          "usd_per_eur": "1.1537",
-          "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 63,
-          "first_batch_id": 1
-        },
-        {
-          "observation_date": "2026-09-15",
-          "usd_per_eur": "1.1539",
-          "calendar_timezone": "Europe/Frankfurt",
           "version_id": 64,
-          "first_batch_id": 1
-        },
-        {
-          "observation_date": "2026-09-14",
-          "usd_per_eur": "1.1551",
-          "calendar_timezone": "Europe/Frankfurt",
-          "version_id": 65,
           "first_batch_id": 1
         }
       ]
@@ -483,14 +476,14 @@
       "attempt": {
         "batch_id": 1,
         "url": "https://www.federalreserve.gov/feeds/press_all.xml",
-        "collected_at_utc": "2026-12-14T10:51:21.187214+00:00",
+        "collected_at_utc": "2026-12-15T16:52:19.402145+00:00",
         "http_status": 200,
         "error": null,
         "last_success_batch_id": 1
       },
       "evidence": {
         "batch_id": 1,
-        "collected_at_utc": "2026-12-14T10:51:21.187214+00:00",
+        "collected_at_utc": "2026-12-15T16:52:19.402145+00:00",
         "body_sha256": "542076575293f16977f10e32de2ee14679b312c20cf47f5faa8eb8d9405056da",
         "adapter_version": "1",
         "records_seen": 20
@@ -500,140 +493,140 @@
           "published_utc": "2026-12-11T16:00:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20261211a.htm",
           "source_utc_offset": "+0000",
-          "version_id": 66,
+          "version_id": 65,
           "first_batch_id": 1
         },
         {
           "published_utc": "2026-12-10T16:45:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261210a.htm",
           "source_utc_offset": "+0000",
-          "version_id": 67,
+          "version_id": 66,
           "first_batch_id": 1
         },
         {
           "published_utc": "2026-12-09T19:00:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm",
           "source_utc_offset": "+0000",
-          "version_id": 69,
+          "version_id": 68,
           "first_batch_id": 1
         },
         {
           "published_utc": "2026-12-09T19:00:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
           "source_utc_offset": "+0000",
-          "version_id": 68,
+          "version_id": 67,
           "first_batch_id": 1
         },
         {
           "published_utc": "2026-12-04T21:30:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/orders20261204a.htm",
           "source_utc_offset": "+0000",
-          "version_id": 70,
+          "version_id": 69,
           "first_batch_id": 1
         },
         {
           "published_utc": "2026-12-01T21:00:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/other20261201a.htm",
           "source_utc_offset": "+0000",
-          "version_id": 71,
+          "version_id": 70,
           "first_batch_id": 1
         },
         {
           "published_utc": "2026-11-25T20:00:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261125a.htm",
           "source_utc_offset": "+0000",
-          "version_id": 73,
+          "version_id": 72,
           "first_batch_id": 1
         },
         {
           "published_utc": "2026-11-25T20:00:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261125b.htm",
           "source_utc_offset": "+0000",
-          "version_id": 72,
+          "version_id": 71,
           "first_batch_id": 1
         },
         {
           "published_utc": "2026-11-24T19:00:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261124a.htm",
           "source_utc_offset": "+0000",
-          "version_id": 74,
+          "version_id": 73,
           "first_batch_id": 1
         },
         {
           "published_utc": "2026-11-20T21:15:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/other20261120b.htm",
           "source_utc_offset": "+0000",
-          "version_id": 75,
+          "version_id": 74,
           "first_batch_id": 1
         },
         {
           "published_utc": "2026-11-20T15:00:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/other20261120a.htm",
           "source_utc_offset": "+0000",
-          "version_id": 76,
+          "version_id": 75,
           "first_batch_id": 1
         },
         {
           "published_utc": "2026-11-19T16:00:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20261119a.htm",
           "source_utc_offset": "+0000",
-          "version_id": 77,
+          "version_id": 76,
           "first_batch_id": 1
         },
         {
           "published_utc": "2026-11-18T19:00:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261118a.htm",
           "source_utc_offset": "+0000",
-          "version_id": 78,
+          "version_id": 77,
           "first_batch_id": 1
         },
         {
           "published_utc": "2026-11-13T21:15:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261113a.htm",
           "source_utc_offset": "+0000",
-          "version_id": 79,
+          "version_id": 78,
           "first_batch_id": 1
         },
         {
           "published_utc": "2026-11-12T18:30:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/other20261112a.htm",
           "source_utc_offset": "+0000",
-          "version_id": 80,
+          "version_id": 79,
           "first_batch_id": 1
         },
         {
           "published_utc": "2026-11-12T17:45:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
           "source_utc_offset": "+0000",
-          "version_id": 81,
+          "version_id": 80,
           "first_batch_id": 1
         },
         {
           "published_utc": "2026-11-12T16:00:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20261112a.htm",
           "source_utc_offset": "+0000",
-          "version_id": 82,
+          "version_id": 81,
           "first_batch_id": 1
         },
         {
           "published_utc": "2026-11-09T21:00:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/orders20261109a.htm",
           "source_utc_offset": "+0000",
-          "version_id": 83,
+          "version_id": 82,
           "first_batch_id": 1
         },
         {
           "published_utc": "2026-11-05T16:00:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20261105a.htm",
           "source_utc_offset": "+0000",
-          "version_id": 84,
+          "version_id": 83,
           "first_batch_id": 1
         },
         {
           "published_utc": "2026-10-29T20:30:00+00:00",
           "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/orders20261029a.htm",
           "source_utc_offset": "+0000",
-          "version_id": 85,
+          "version_id": 84,
           "first_batch_id": 1
         }
       ]
@@ -642,25 +635,25 @@
       "attempt": {
         "batch_id": 1,
         "url": "https://api.gold-api.com/price/XAU",
-        "collected_at_utc": "2026-12-14T10:51:21.408888+00:00",
+        "collected_at_utc": "2026-12-15T16:52:19.585315+00:00",
         "http_status": 200,
         "error": null,
         "last_success_batch_id": 1
       },
       "evidence": {
         "batch_id": 1,
-        "collected_at_utc": "2026-12-14T10:51:21.408888+00:00",
-        "body_sha256": "d404c94e0f1a5b0d84413c3c9dbff52ecb0a24f8f1798a82ca0a62d34bdf0e03",
+        "collected_at_utc": "2026-12-15T16:52:19.585315+00:00",
+        "body_sha256": "304f047b2722558fdbe8d064459a6229e29c56b90baa6cf555ab70f85680884d",
         "adapter_version": "1",
         "records_seen": 1
       },
       "records": [
         {
-          "updated_utc": "2026-12-14T10:51:00+00:00",
-          "usd_per_ounce": "3686.01001",
-          "version_id": 86,
+          "updated_utc": "2026-12-15T16:52:03+00:00",
+          "usd_per_ounce": "3695.899902",
+          "version_id": 85,
           "first_batch_id": 1,
-          "first_ingested_at_utc": "2026-12-14T10:51:22.530393+00:00"
+          "first_ingested_at_utc": "2026-12-15T16:52:21.348745+00:00"
         }
       ]
     },
@@ -668,15 +661,15 @@
       "attempt": {
         "batch_id": 1,
         "url": "https://blogs.worldbank.org/en/opendata/commodity-prices-fell-across-the-board-in-november-pink-sheet",
-        "collected_at_utc": "2026-12-14T10:51:21.461592+00:00",
+        "collected_at_utc": "2026-12-15T16:52:20.373173+00:00",
         "http_status": 200,
         "error": null,
         "last_success_batch_id": 1
       },
       "evidence": {
         "batch_id": 1,
-        "collected_at_utc": "2026-12-14T10:51:21.461592+00:00",
-        "body_sha256": "fb1ec4cc8bd5b076de262faacbe4faeb15b7f6802881760d1e03b2d496d79238",
+        "collected_at_utc": "2026-12-15T16:52:20.373173+00:00",
+        "body_sha256": "b00e4acc3da61ca7c21bfb69cd32aee90253b9365dbab031b487db3f9a54a2b5",
         "adapter_version": "1",
         "records_seen": 1
       },
@@ -685,11 +678,11 @@
           "published_date": "2026-12-03",
           "title": "Commodity prices fell across the board in November—Pink Sheet",
           "source_url": "https://blogs.worldbank.org/en/opendata/commodity-prices-fell-across-the-board-in-november-pink-sheet",
-          "version_id": 87,
+          "version_id": 86,
           "first_batch_id": 1
         }
       ]
     }
   },
-  "workflow_url": "https://github.com/duanmorningsir/research/actions/runs/49269274542"
+  "workflow_url": "https://github.com/duanmorningsir/research/actions/runs/49594873169"
 }
