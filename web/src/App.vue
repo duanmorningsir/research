@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import {
   Activity, ArrowUpRight, ChartNoAxesCombined, CircleAlert, Coins, Database,
-  Globe2, LayoutDashboard, Newspaper, RefreshCw, Sunrise,
+  Globe2, Inbox, LayoutDashboard, Newspaper, RefreshCw, Sunrise,
 } from '@lucide/vue'
 import RateChart from './RateChart.vue'
 import GoldStudy from './GoldStudy.vue'
@@ -18,6 +18,7 @@ const navigation = [
 ]
 const names = { ecb: '欧洲中央银行', 'federal-reserve': '美联储', 'gold-quote': 'Gold API', 'gold-news': '世界银行' }
 const licensesUrl = `${import.meta.env.BASE_URL}licenses.txt`
+const creatorsUrl = `${import.meta.env.BASE_URL}?view=creators`
 const filters = [
   { key: 'all', label: '全部' },
   { key: 'fed', label: '央行' },
@@ -114,6 +115,7 @@ onUnmounted(() => window.removeEventListener('hashchange', setActive))
           <component :is="item.icon" :size="18" aria-hidden="true" />
           <span>{{ item.label }}</span>
         </a>
+        <a :href="creatorsUrl"><Inbox :size="18" aria-hidden="true" /> <span>博主更新</span></a>
       </nav>
       <a class="sidebar-link" href="https://github.com/duanmorningsir/research">
         项目仓库 <ArrowUpRight :size="15" aria-hidden="true" />

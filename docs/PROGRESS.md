@@ -1,12 +1,14 @@
 # 项目进度与交接记录（PROGRESS）
 
-最后更新：2026-12-13（Asia/Shanghai）
+最后更新：2026-12-17（Asia/Shanghai）
 默认分支：main  
-当前工作分支：codex/supabase-pilot-permissions（接续 PR #4）
+当前工作分支：`codex/pages-public-creators`
 
 文档基线：[已合并的 PR #1](https://github.com/duanmorningsir/research/pull/1)
 
 ## 1. 当前阶段结论
+
+Pages 候选版本保留市场工作台首页，新增「博主更新」入口。公开目录覆盖三个平台各一位博主的 65 条帖子和视频链接，随站点发布更新。待 PR 审阅及 Pages 线上验收。
 
 首个真实标的确认为黄金。黄金详情区已接入美元参考报价与一条世界银行黄金相关资讯。历史日线和实际博主观点是本轮剩余验收项。
 
@@ -28,7 +30,7 @@
 | 标的相关资讯 | 待验证 | 已核验一条世界银行资讯的标题、日期、黄金关联和原文链接 |
 | 博主动态订阅 | 已验证（单次取样） | Actions 通过 `rsshub-private` 获取指定账号 12 条有链接和发布时间的动态。黄金观点与字幕待验证 |
 | Supabase PostgreSQL | 待验证 | PR #4 增加专用写入身份和列权限，托管项目、跨 Actions 写入、配额及托管恢复待验收 |
-| 公开快照定时更新 | 待验证 | 每日一次写入 `pages-data`，实际调度和自动发布待合并后验收 |
+| 公开快照定时更新 | 已验证（定时链路） | 12 月 17 日定时写入 `pages-data` 的 `9cc3642` 后，Pages 发布成功。[采集](https://github.com/duanmorningsir/research/actions/runs/49966564988) · [发布](https://github.com/duanmorningsir/research/actions/runs/49966606526) |
 | AI 投研分析 | 待开始 | 尚未接入持久化输入与报告版本链 |
 | Notion 迁移 | 待开始 | 尚无数据盘点和样本对账证据 |
 | 贾维斯接入 | 待验证 | 尚未完成实际连接、只读及受限写入验收 |
